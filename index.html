@@ -1,0 +1,2368 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>dimtype — DİM İnformatika speedrun</title>
+<meta name="description" content="DİM Blok İmtahanı (İnformatika) üçün Monkeytype üslubunda sürətli alqoritm, blok-sxem, Python və say sistemləri məşq platforması.">
+<meta property="og:title" content="dimtype — DİM İnformatika Speedrun">
+<meta property="og:description" content="Blok-sxem, Python izləmə, say sistemləri, məntiq, kodlaşdırma və qraflar üzrə limitsiz DİM tipli sualları vaxta qarşı həll et.">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23323437'/%3E%3Ctext x='32' y='42' font-family='monospace' font-size='28' font-weight='bold' fill='%23e2b714' text-anchor='middle'%3E%3E_%3C/text%3E%3C/svg%3E">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Theme design tokens adapted for Serika Dark, Matrix, and Light Paper */
+:root {
+  --bg: #323437;
+  --panel: #2c2e31;
+  --acc: #e2b714;
+  --fg: #d1d0c5;
+  --mut: #646669;
+  --err: #ca4754;
+  --ok: #7fb96a;
+  color-scheme: dark;
+}
+body[data-t="matrix"] {
+  --bg: #050a05;
+  --panel: #0c150c;
+  --acc: #35ff6a;
+  --fg: #c4f5cd;
+  --mut: #4f7c58;
+  color-scheme: dark;
+}
+body[data-t="paper"] {
+  --bg: #eeeeec;
+  --panel: #ffffff;
+  --acc: #8a6800;
+  --fg: #2c2e31;
+  --mut: #74767a;
+  --err: #b52d3b;
+  --ok: #2f7a34;
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'JetBrains Mono', monospace;
+  min-height: 100vh;
+  padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
+}
+.panel {
+  background: var(--panel);
+  border-radius: 10px;
+}
+.card {
+  background: var(--panel);
+  border-radius: 10px;
+  border: 2px solid transparent;
+}
+.nav-btn {
+  font-family: inherit;
+  background: none;
+  border: 0;
+  color: var(--mut);
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 6px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+.nav-btn:hover {
+  color: var(--fg);
+}
+.nav-btn.on {
+  color: var(--acc);
+  font-weight: 700;
+}
+.opt-btn {
+  font-family: inherit;
+  text-align: left;
+  background: var(--bg);
+  color: var(--fg);
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+.opt-btn:hover {
+  border-color: var(--mut);
+}
+.opt-btn b {
+  color: var(--acc);
+  margin-right: 12px;
+}
+.opt-btn.good {
+  background: var(--ok);
+  color: var(--bg);
+}
+.opt-btn.bad {
+  background: var(--err);
+  color: #ffffff;
+}
+.opt-btn.good b,
+.opt-btn.bad b {
+  color: inherit;
+}
+button:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+pre.code-box {
+  background: var(--bg);
+  padding: 14px;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 0;
+  font-family: inherit;
+  line-height: 1.6;
+}
+.k {
+  color: var(--acc);
+}
+.s {
+  color: var(--ok);
+}
+.n {
+  color: var(--err);
+}
+svg.flowchart {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 12px auto 4px;
+}
+.flowchart * {
+  stroke: var(--mut);
+  stroke-width: 1.6;
+  fill: var(--bg);
+}
+.flowchart path {
+  fill: none;
+}
+.flowchart text {
+  stroke: none;
+  fill: var(--fg);
+  font-size: 13px;
+  text-anchor: middle;
+}
+.flowchart .l {
+  fill: var(--acc);
+  font-weight: 700;
+}
+.flowchart marker path {
+  fill: var(--mut);
+}
+input.ans-input {
+  width: 100%;
+  margin-top: 14px;
+  font-family: inherit;
+  font-size: 20px;
+  background: var(--bg);
+  color: var(--fg);
+  border: 2px solid transparent;
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+input.ans-input:focus {
+  border-color: var(--acc);
+  outline: none;
+}
+.ok {
+  border-color: var(--ok);
+  animation: flashOk 0.35s ease;
+}
+.no {
+  border-color: var(--err);
+  animation: shakeErr 0.35s ease;
+}
+@keyframes flashOk {
+  0% { background: color-mix(in srgb, var(--ok) 25%, var(--panel)); }
+  100% { background: var(--panel); }
+}
+@keyframes shakeErr {
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ok, .no { animation: none; }
+}
+details.rev-item {
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin: 10px 0;
+}
+table.trace-tbl {
+  border-collapse: collapse;
+  margin-top: 10px;
+  width: max-content;
+  min-width: 100%;
+}
+table.trace-tbl td,
+table.trace-tbl th {
+  padding: 5px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--mut);
+}
+svg.graph-svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 12px auto 4px;
+}
+svg.graph-svg line {
+  stroke: var(--mut);
+  stroke-width: 1.8;
+}
+svg.graph-svg circle {
+  fill: var(--bg);
+  stroke: var(--acc);
+  stroke-width: 2;
+}
+svg.graph-svg circle.via {
+  fill: color-mix(in srgb, var(--acc) 22%, var(--bg));
+  stroke-width: 2.6;
+}
+svg.graph-svg text {
+  fill: var(--fg);
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+svg.graph-svg marker path {
+  fill: var(--mut);
+}
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.68);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 50;
+}
+.modal-box {
+  background: var(--panel);
+  color: var(--fg);
+  border: 1px solid var(--mut);
+  border-radius: 12px;
+  max-width: 620px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 20px;
+}
+</style>
+</head>
+<body>
+<main class="max-w-4xl mx-auto px-4 py-6">
+  <header class="flex items-center justify-between gap-2 mb-4">
+    <div class="flex items-center gap-3">
+      <h1 class="m-0 text-3xl font-bold tracking-tight" style="color: var(--acc);">dimtype</h1>
+      <span id="statusBadge" class="hidden sm:inline-block text-xs px-2.5 py-1 rounded-md panel" style="color: var(--mut);">DİM · İNFORMATİKA</span>
+    </div>
+    <div class="flex items-center gap-1.5">
+      <button type="button" id="soundBtn" class="nav-btn panel text-xs" title="Səs / Sound"></button>
+      <button type="button" id="statsBtn" class="nav-btn panel text-xs"></button>
+      <button type="button" id="helpBtn" class="nav-btn panel text-xs font-bold" style="color: var(--acc);">? DİM</button>
+    </div>
+  </header>
+
+  <nav id="nav" class="panel p-2.5 flex flex-wrap gap-x-4 gap-y-2 text-sm" aria-label="Speedrun settings"></nav>
+
+  <section id="app" class="mt-6"></section>
+
+  <p id="hint" class="text-center text-xs mt-4" style="color: var(--mut);"></p>
+</main>
+<div id="modal"></div>
+
+<script>
+/* DOM and procedural helpers */
+const $ = (s) => document.querySelector(s);
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const P = (a) => a[R(0, a.length - 1)];
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+
+/* Safe localStorage persistence with try/catch fallback */
+const load = (k, d) => {
+  try {
+    const raw = localStorage.getItem(k);
+    return raw ? Object.assign({}, d, JSON.parse(raw)) : structuredClone(d);
+  } catch {
+    return structuredClone(d);
+  }
+};
+const save = (k, v) => {
+  try {
+    localStorage.setItem(k, JSON.stringify(v));
+  } catch {
+    /* Storage quota or sandboxed iframe ignored */
+  }
+};
+
+let C = load('dimC_v1', {
+  mode: 'time',
+  n: 60,
+  topic: 'all',
+  lang: 'az',
+  theme: 'serika',
+  input: 'choice',
+  sound: true
+});
+
+let stats = load('dimS_v1', {
+  best: {},
+  hist: [],
+  streak: 0,
+  topics: {}
+});
+
+/* Localization dictionary for Azerbaijani (DİM terminology) and English */
+const L = {
+  az: {
+    solve: 'Sualı cavablandırın:',
+    val: 'Alqoritmin icrasından sonra dəyişənin qiymətini tapın:',
+    print: 'Çapa nə veriləcək?',
+    count: 'Dövr neçə dəfə icra olunacaq?',
+    times: 'Mənimsətmə bloku (S) neçə dəfə icra olunacaq?',
+    time: 'Vaxt',
+    sprint: 'Sprint',
+    survival: 'Sağ qalma',
+    all: 'Hamısı',
+    py: 'Python izləmə',
+    flow: 'Blok-sxem',
+    loop: 'Dövr və massiv',
+    str: 'Sətir və siyahı',
+    num: 'Say sistemi',
+    logic: 'Məntiq',
+    info: 'Kodlaşdırma',
+    graph: 'Qraflar',
+    choice: 'variantlar',
+    type: 'yazmaq',
+    start: 'Başlamaq üçün Enter və ya boşluq düyməsini basın',
+    hint: '1–5 və ya A–E cavab · Enter təsdiq · Esc və ya Tab+Enter yenidən',
+    begin: 'Başlanğıc',
+    end: 'Son',
+    yes: 'Hə',
+    no: 'Yox',
+    inp: 'daxil et',
+    out: 'çap et',
+    acc: 'Dəqiqlik',
+    avg: 'Orta vaxt / sual',
+    bs: 'Ən yaxşı seriya',
+    review: 'Səhvlərin təhlili',
+    none: 'Səhv yoxdur — əla nəticə!',
+    you: 'Sizin cavab',
+    right: 'Düzgün cavab',
+    again: 'Yenidən',
+    drillBtn: 'Səhvləri təkrarla',
+    drillBadge: 'SƏHV MƏŞQİ',
+    statsBtn: 'Statistika',
+    statsTitle: 'Mövzular üzrə nəticələr',
+    topicCol: 'Mövzu',
+    solvedCol: 'Həll',
+    resetStats: 'Statistikanı sıfırla',
+    close: 'Bağla',
+    best: 'Rekord',
+    lives: 'Can',
+    chart: 'Hər suala sərf olunan vaxt (san). Qırmızı: səhv, sarı: yavaş',
+    total: 'Ümumi ən uzun seriya',
+    runs: 'Qaçışlar',
+    ph: 'Cavabı yazın və Enter basın',
+    startBtn: 'Başla',
+    shareBtn: 'Nəticəni kopyala',
+    copied: 'Kopyalandı!',
+    cheatTitle: 'DİM Blok İmtahanı — Qısa Qaydalar',
+    cheatBody: [
+      ['İnformasiya vahidləri', '1 Bayt = 8 bit (2³ bit) · 1 KB = 1024 Bayt (2¹⁰ B) · 1 MB = 2¹⁰ KB = 2²⁰ B'],
+      ['Kodlaşdırma və Əlifba', 'N = 2ⁱ → 1 simvol = i bit · ASCII: 1 simvol = 1 bayt ("0"=48, "A"=65, "a"=97) · Unicode: 1 simvol = 2 bayt · Rastr: S = W × H × i bit'],
+      ['Say sistemləri', '8-lik = 3 bit (triada), 16-lıq = 4 bit (tetrada) · b-lik sistemdə k rəqəmli ədəd sayı: bᵏ − bᵏ⁻¹ · 2ⁿ − 2ᵐ ikilik yazılışında (n − m) sayda "1" var'],
+      ['Məntiq ardıcıllığı', '1) Mötərizələr ()  →  2) not (¬)  →  3) and (∧)  →  4) or (∨)'],
+      ['Python operatorları', '// tam bölmə, % qalıq · range(a, b, c) b-ni daxil etmir · s[::-1] tərsinə çevirir · ord("A")=65, chr(65)="A"'],
+      ['Qraflarda yolların sayı', 'Hər təpəyə gələn yolların sayı ona daxil olan oxların başlanğıc təpələrinin cəminə bərabərdir']
+    ]
+  },
+  en: {
+    solve: 'Solve:',
+    val: 'Find the value of the variable after the algorithm runs:',
+    print: 'What will be printed?',
+    count: 'How many times will the loop body run?',
+    times: 'How many times will the S assignment block run?',
+    time: 'Time',
+    sprint: 'Sprint',
+    survival: 'Survival',
+    all: 'All',
+    py: 'Python trace',
+    flow: 'Flowcharts',
+    loop: 'Loops & arrays',
+    str: 'Strings & lists',
+    num: 'Number systems',
+    logic: 'Logic',
+    info: 'Info & encoding',
+    graph: 'Graphs',
+    choice: 'choices',
+    type: 'typing',
+    start: 'Press Enter or Space to start',
+    hint: '1–5 or A–E answer · Enter submit · Esc or Tab+Enter restart',
+    begin: 'Start',
+    end: 'End',
+    yes: 'Yes',
+    no: 'No',
+    inp: 'input',
+    out: 'print',
+    acc: 'Accuracy',
+    avg: 'Avg time / question',
+    bs: 'Best streak',
+    review: 'Mistake review',
+    none: 'No mistakes — great job!',
+    you: 'Your answer',
+    right: 'Correct answer',
+    again: 'Restart',
+    drillBtn: 'Practice missed',
+    drillBadge: 'MISSED DRILL',
+    statsBtn: 'Stats',
+    statsTitle: 'Performance by Topic',
+    topicCol: 'Topic',
+    solvedCol: 'Solved',
+    resetStats: 'Reset stats',
+    close: 'Close',
+    best: 'Personal best',
+    lives: 'Lives',
+    chart: 'Seconds per question. Red: missed, yellow: slow',
+    total: 'All-time streak',
+    runs: 'Runs',
+    ph: 'Type the answer and press Enter',
+    startBtn: 'Start',
+    shareBtn: 'Copy result',
+    copied: 'Copied!',
+    cheatTitle: 'DİM Exam — Quick Formulas',
+    cheatBody: [
+      ['Information Units', '1 Byte = 8 bits (2³) · 1 KB = 1024 Bytes (2¹⁰ B) · 1 MB = 2¹⁰ KB = 2²⁰ B'],
+      ['Encoding & Alphabet', 'N = 2ⁱ → 1 char = i bits · ASCII: 1 char = 1 byte ("0"=48, "A"=65, "a"=97) · Unicode: 1 char = 2 bytes · Raster: S = W × H × i bits'],
+      ['Number Systems', 'Octal = 3 bits, Hex = 4 bits · k-digit numbers in base b: bᵏ − bᵏ⁻¹ · Binary 2ⁿ − 2ᵐ has (n − m) ones'],
+      ['Boolean Precedence', '1) Parentheses ()  →  2) not (¬)  →  3) and (∧)  →  4) or (∨)'],
+      ['Python Operators', '// integer division, % remainder · range(a, b, c) excludes b · s[::-1] reverses · ord("A")=65, chr(65)="A"'],
+      ['DAG Path Counting', 'Paths to vertex V equal the sum of paths of all vertices with directed edges pointing into V']
+    ]
+  }
+};
+const t = (k) => L[C.lang][k];
+
+/* ---------- SVG Flowchart Builder ---------- */
+const txt = (x, y, s, c = '') => `<text class="${c}" x="${x}" y="${y + 4}">${esc(s)}</text>`;
+const box = (x, y, s, k = 'r', w = 136) => {
+  const h = w / 2;
+  const shape =
+    k === 'o'
+      ? `<rect x="${x - 52}" y="${y - 17}" width="104" height="34" rx="17"/>`
+      : k === 'p'
+      ? `<polygon points="${x - h + 12},${y - 18} ${x + h},${y - 18} ${x + h - 12},${y + 18} ${x - h},${y + 18}"/>`
+      : k === 'd'
+      ? `<polygon points="${x},${y - 30} ${x + 74},${y} ${x},${y + 30} ${x - 74},${y}"/>`
+      : `<rect x="${x - h}" y="${y - 18}" width="${w}" height="36"/>`;
+  return shape + txt(x, y, s);
+};
+const ln = (d, a = 1) => `<path d="${d}" ${a ? 'marker-end="url(#a)"' : ''}/>`;
+const svg = (w, h, b) =>
+  `<svg class="flowchart" width="${w}" viewBox="0 0 ${w} ${h}" role="img"><defs><marker id="a" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z"/></marker></defs>${b}</svg>`;
+
+/* ---------- Question Helpers ---------- */
+const mk = (cat, k, ans, w, h, r, o) => ({ cat, k, ans: String(ans), w: w.map(String), h, r, ...o });
+const fm = (a) => '[' + a.join(', ') + ']';
+const B = (v) => (v ? 'True' : 'False');
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+
+const conds = (v, k, m) => [
+  null,
+  ...[
+    ['% 2 == 0', (x) => x % 2 === 0],
+    ['% 2 != 0', (x) => x % 2 !== 0],
+    [`% ${k} == 0`, (x) => x % k === 0],
+    [`% ${k} != 0`, (x) => x % k !== 0],
+    [`> ${m}`, (x) => x > m],
+    [`< ${m}`, (x) => x < m]
+  ].map(([s, f]) => ({
+    py: `${v} ${s}`,
+    fl: `${v} ${s.replace('%', 'mod').replace('!=', '≠').replace('==', '=')}`,
+    f
+  }))
+];
+
+const UPD = [
+  ['S + i', 's += i', (s, i) => s + i, 0],
+  ['S + i*i', 's += i * i', (s, i) => s + i * i, 0],
+  ['S + 1', 's += 1', (s) => s + 1, 0],
+  ['S + 2*i', 's += 2 * i', (s, i) => s + 2 * i, 0],
+  ['S * i', 's *= i', (s, i) => s * i, 1]
+];
+
+function chart(init, loop, pre, cond, upd, step, out) {
+  let y = 180;
+  let b = ln('M160 39V62') + ln('M160 98V120') + box(160, 22, t('begin'), 'o') + box(160, 80, init) + box(160, 150, loop, 'd');
+  const add = (s) => {
+    b += ln(`M160 ${y}V${y + 32}`) + box(160, y + 50, s);
+    y += 68;
+  };
+  if (pre) add(pre);
+  if (cond) {
+    const c = y + 62;
+    b +=
+      ln(`M160 ${y}V${y + 32}`) +
+      ln(`M160 ${c + 30}V${c + 62}`) +
+      ln(`M86 ${c}H42V${c + 115}H160`, 0) +
+      box(160, c, cond, 'd') +
+      box(160, c + 80, upd) +
+      txt(180, c + 46, t('yes'), 'l') +
+      txt(64, c - 12, t('no'), 'l');
+    y = c + 98;
+  } else {
+    add(upd);
+  }
+  add(step);
+  b +=
+    ln(`M160 ${y}V${y + 20}H14V150H86`) +
+    ln('M234 150H342V230') +
+    box(342, 248, out + ' ' + t('out'), 'p', 112) +
+    ln('M342 266V301') +
+    box(342, 318, t('end'), 'o') +
+    txt(180, 196, t('yes'), 'l') +
+    txt(264, 138, t('no'), 'l');
+  return svg(410, Math.max(y + 30, 345), b);
+}
+
+function walk(a, n, d, c, style, u) {
+  let s = u[3];
+  let cnt = 0;
+  const r = [];
+  for (let i = a; i <= n; i += d) {
+    const hit = c ? c.f(i) : false;
+    cnt++;
+    if (style === 'break' && hit) {
+      r.push([i, 'break', s]);
+      break;
+    }
+    if (style === 'continue' && hit) {
+      r.push([i, 'continue', s]);
+      continue;
+    }
+    if (style === 'filter' && c && !hit) {
+      r.push([i, 'False', s]);
+      continue;
+    }
+    s = u[2](s, i);
+    r.push([i, style === 'filter' && c ? 'True' : u[1], s]);
+  }
+  return { s, r, cnt };
+}
+
+/* ---------- 16 Strict 1-to-1 Procedural Generators ---------- */
+const G = [
+  /* 0: flow — filtered loop accumulator/counter */
+  () => {
+    const a = R(1, 3), d = R(1, 2), n = a + d * R(4, 6);
+    const c = conds('i', 3, R(3, 7))[R(0, 6)];
+    const u = P(UPD);
+    const x = walk(a, n, d, c, 'filter', u);
+    const ask = Math.random() < 0.3;
+    const hits = x.r.filter((v) => v[1] !== 'False').length;
+    return mk(
+      'flow',
+      ask ? 'times' : 'val',
+      ask ? hits : x.s,
+      ask
+        ? [x.cnt, hits + 1, hits - 1, x.cnt + 1]
+        : [
+            walk(a, n - d, d, c, 'filter', u).s,
+            walk(a, n, d, null, 'filter', u).s,
+            walk(a, n, d, c, 'continue', u).s,
+            walk(a, n + d, d, c, 'filter', u).s
+          ],
+      ['i', c ? c.fl : 'op', 'S'],
+      x.r,
+      { flow: chart(`S = ${u[3]}, i = ${a}`, `i ≤ ${n} ?`, null, c && c.fl + ' ?', `S = ${u[0]}`, `i = i + ${d}`, 'S') }
+    );
+  },
+
+  /* 1: flow — digit extraction (mod 10 / div 10) */
+  () => {
+    const n = R(1000, 999999), k = R(3, 6);
+    const op = P(['sum', 'count', 'rev', 'prod', 'max']);
+    const all = conds('d', k, k);
+    const c = op === 'max' ? null : all[P([0, 1, 2, 5, 6])];
+    let x = n, s = op === 'prod' ? 1 : 0;
+    const r = [];
+    while (x > 0) {
+      const d = x % 10;
+      const ok = op === 'max' ? d > s : !c || c.f(d);
+      if (ok) {
+        s = op === 'sum' ? s + d : op === 'count' ? s + 1 : op === 'rev' ? s * 10 + d : op === 'prod' ? s * d : d;
+      }
+      x = Math.floor(x / 10);
+      r.push([d, B(ok), s, x]);
+    }
+    const D = [...String(n)].map(Number);
+    const u = { sum: 'S + d', count: 'S + 1', rev: 'S*10 + d', prod: 'S * d', max: 'd' }[op];
+    return mk(
+      'flow',
+      'val',
+      s,
+      [sum(D), D.length, Math.max(...D), Math.min(...D), +[...D].reverse().join(''), s + 1],
+      ['d = x mod 10', 'if', 'S', 'x div 10'],
+      r,
+      {
+        flow: chart(
+          `x = ${n}, S = ${op === 'prod' ? 1 : 0}`,
+          'x > 0 ?',
+          'd = x mod 10',
+          op === 'max' ? 'd > S ?' : c && c.fl + ' ?',
+          `S = ${u}`,
+          'x = x div 10',
+          'S'
+        )
+      }
+    );
+  },
+
+  /* 2: flow — stop at threshold loop */
+  () => {
+    const u = P(UPD.slice(0, 4)), T = R(20, 60), a = R(1, 3), d = R(1, 3), askI = Math.random() < 0.5;
+    let s = 0, i = a;
+    const r = [];
+    while (s < T) {
+      const old = i;
+      s = u[2](s, i);
+      i += d;
+      r.push([old, s, i]);
+    }
+    return mk(
+      'flow',
+      'val',
+      askI ? i : s,
+      askI ? [i - d, i + d, r.length, s] : [r.at(-2)?.[1] ?? 0, u[2](s, i), T, i],
+      ['i', 'S', 'next i'],
+      r,
+      { flow: chart(`S = 0, i = ${a}`, `S < ${T} ?`, null, null, `S = ${u[0]}`, `i = i + ${d}`, askI ? 'i' : 'S') }
+    );
+  },
+
+  /* 3: flow — nested conditional branch chain */
+  () => {
+    const a = R(3, 20), b = R(3, 20);
+    const c1 = P([['a > b', a > b], ['a < b', a < b], ['a + b > 20', a + b > 20]]);
+    const c2 = P([['a mod 2 = 0', a % 2 === 0], ['a mod 3 = 0', a % 3 === 0], ['b mod 2 ≠ 0', b % 2 !== 0]]);
+    const o = [
+      ['a − b', a - b],
+      ['a + b', a + b],
+      ['b * 2', b * 2],
+      ['a * b', a * b],
+      ['b − a', b - a],
+      ['a*2 + b', a * 2 + b]
+    ].sort(() => Math.random() - 0.5);
+    const x = c1[1] ? (c2[1] ? o[0][1] : o[1][1]) : o[2][1];
+    const y = x + a;
+    return mk(
+      'flow',
+      'val',
+      y,
+      [o[0][1] + a, o[1][1] + a, o[2][1] + a, x],
+      [c1[0], c2[0], 'x', 'y = x + a'],
+      [[B(c1[1]), c1[1] ? B(c2[1]) : '—', x, y]],
+      {
+        flow: svg(
+          460,
+          545,
+          ln('M230 39V62') +
+            ln('M230 98V120') +
+            ln('M230 180V210') +
+            ln('M304 150H388V312') +
+            ln('M156 240H72V312') +
+            ln('M230 270V312') +
+            ln('M72 348V375H230', 0) +
+            ln('M388 348V375H230', 0) +
+            ln('M230 348V392') +
+            ln('M230 428V447') +
+            ln('M230 483V508') +
+            box(230, 22, t('begin'), 'o') +
+            box(230, 80, `a=${a}, b=${b} ${t('inp')}`, 'p', 176) +
+            box(230, 150, c1[0] + ' ?', 'd') +
+            box(230, 240, c2[0] + ' ?', 'd') +
+            box(72, 330, 'x = ' + o[1][0], 'r', 112) +
+            box(230, 330, 'x = ' + o[0][0], 'r', 112) +
+            box(388, 330, 'x = ' + o[2][0], 'r', 112) +
+            box(230, 410, 'y = x + a') +
+            box(230, 465, 'y ' + t('out'), 'p') +
+            box(230, 525, t('end'), 'o') +
+            txt(250, 196, t('yes'), 'l') +
+            txt(338, 138, t('no'), 'l') +
+            txt(250, 292, t('yes'), 'l') +
+            txt(122, 228, t('no'), 'l')
+        )
+      }
+    );
+  },
+
+  /* flow — Euclidean subtraction GCD (a != b loop) */
+  () => {
+    let a0 = R(12, 48), b0 = R(12, 48);
+    if (a0 === b0) b0 += 6;
+    let a = a0, b = b0;
+    const r = [];
+    while (a !== b && r.length < 18) {
+      const gt = a > b;
+      if (gt) a -= b;
+      else b -= a;
+      r.push([r.length + 1, B(gt), a, b]);
+    }
+    return mk(
+      'flow',
+      'val',
+      a,
+      [Math.abs(a0 - b0), a0 + b0, a * 2, Math.min(a0, b0)],
+      ['#', 'a > b', 'a', 'b'],
+      r,
+      {
+        flow: svg(
+          420,
+          450,
+          ln('M210 39V62') +
+            ln('M210 98V120') +
+            ln('M210 180V210') +
+            ln('M136 240H78V292') +
+            ln('M284 240H342V292') +
+            ln('M78 328V355H210', 0) +
+            ln('M342 328V355H210', 0) +
+            ln('M210 355V375H16V150H136') +
+            ln('M284 150H365V380') +
+            ln('M365 416V432') +
+            box(210, 22, t('begin'), 'o') +
+            box(210, 80, `a=${a0}, b=${b0} ${t('inp')}`, 'p', 180) +
+            box(210, 150, 'a ≠ b ?', 'd') +
+            box(210, 240, 'a > b ?', 'd') +
+            box(78, 310, 'b = b − a', 'r', 112) +
+            box(342, 310, 'a = a − b', 'r', 112) +
+            box(365, 398, 'a ' + t('out'), 'p', 96) +
+            box(365, 438, t('end'), 'o', 86) +
+            txt(230, 196, t('yes'), 'l') +
+            txt(312, 138, t('no'), 'l') +
+            txt(312, 228, t('yes'), 'l') +
+            txt(106, 228, t('no'), 'l')
+        )
+      }
+    );
+  },
+
+  /* flow — piecewise mathematical function y = f(x) */
+  () => {
+    const t1 = R(-3, 2), t2 = t1 + R(4, 7), x = R(t1 - 4, t2 + 4);
+    const c1 = R(1, 6), c2 = R(2, 8), c3 = R(1, 5);
+    const b1 = x < t1, b2 = x <= t2;
+    const y = b1 ? x * x + c1 : b2 ? 2 * x + c2 : 3 * x - c3;
+    return mk(
+      'flow',
+      'val',
+      y,
+      [x * x + c1, 2 * x + c2, 3 * x - c3, y + 2],
+      ['x', `x < ${t1}`, `x ≤ ${t2}`, 'y'],
+      [[x, B(b1), b1 ? '—' : B(b2), y]],
+      {
+        flow: svg(
+          460,
+          470,
+          ln('M230 39V62') +
+            ln('M230 98V120') +
+            ln('M156 150H72V222') +
+            ln('M304 150H350V190') +
+            ln('M276 220H210V292') +
+            ln('M424 220H438V340H230', 0) +
+            ln('M350 250V292') +
+            ln('M72 258V340H230', 0) +
+            ln('M210 328V340H230', 0) +
+            ln('M230 340V362') +
+            ln('M230 398V420') +
+            box(230, 22, t('begin'), 'o') +
+            box(230, 80, `x = ${x} ${t('inp')}`, 'p', 150) +
+            box(230, 150, `x < ${t1} ?`, 'd') +
+            box(350, 220, `x ≤ ${t2} ?`, 'd') +
+            box(72, 240, `y = x² + ${c1}`, 'r', 112) +
+            box(350, 310, `y = 2x + ${c2}`, 'r', 116) +
+            box(210, 310, `y = 3x − ${c3}`, 'r', 116) +
+            box(230, 380, 'y ' + t('out'), 'p') +
+            box(230, 438, t('end'), 'o') +
+            txt(115, 138, t('yes'), 'l') +
+            txt(325, 138, t('no'), 'l') +
+            txt(370, 272, t('yes'), 'l') +
+            txt(245, 208, t('no'), 'l')
+        )
+      }
+    );
+  },
+
+  /* 4: loop — for / while with filter, continue, or break */
+  () => {
+    const style = P(['filter', 'continue', 'break']);
+    const a = R(1, 3), n = a + R(6, 10), k = R(3, 4);
+    const all = conds('i', k, R(5, 8));
+    const c = all[style === 'break' ? P([3, 5]) : R(1, 6)];
+    const u = P(UPD.slice(0, 4));
+    const w = Math.random() < 0.5;
+    const x = walk(a, n, 1, c, style, u);
+    const act =
+      style === 'filter'
+        ? `if ${c.py}:\n        ${u[1]}`
+        : `if ${c.py}:\n        ${style}\n    ${u[1]}`;
+    const code = w
+      ? `s = 0\ni = ${a - 1}\nwhile i < ${n}:\n    i += 1\n    ${act}\nprint(s)`
+      : `s = 0\nfor i in range(${a}, ${n + 1}):\n    ${act}\nprint(s)`;
+    return mk(
+      'loop',
+      'print',
+      x.s,
+      ['filter', 'continue', 'break']
+        .map((m) => walk(a, n, 1, c, m, u).s)
+        .concat(walk(a, n - 1, 1, c, style, u).s, walk(a, n, 1, null, 'filter', u).s),
+      ['i', '→', 's'],
+      x.r,
+      { code }
+    );
+  },
+
+  /* 5: loop — nested for loops */
+  () => {
+    const n = R(3, 4), m = R(4, 5), shape = R(0, 2);
+    const act = P(['break', 'continue', 'none']);
+    const up = R(0, 2), z = R(1, 2);
+    let k = 0;
+    const r = [];
+    for (let i = 0; i < n; i++) {
+      for (let j = shape === 1 ? i : 0; j < (shape === 0 ? i + 1 : m); j++) {
+        if (act !== 'none' && (act === 'break' ? j > z : j === z)) {
+          r.push([i, j, act, k]);
+          if (act === 'break') break;
+          continue;
+        }
+        k += [1, j, i * j][up];
+        r.push([i, j, '+', k]);
+      }
+    }
+    return mk(
+      'loop',
+      'print',
+      k,
+      [k + 1, k - 1, k + n, n * m, k + m],
+      ['i', 'j', '→', 'k'],
+      r,
+      {
+        code: `k = 0\nfor i in range(${n}):\n    for j in range(${['i + 1', `i, ${m}`, m][shape]}):\n${
+          act === 'none' ? '' : `        if j ${act === 'break' ? '>' : '=='} ${z}:\n            ${act}\n`
+        }        k += ${['1', 'j', 'i * j'][up]}\nprint(k)`
+      }
+    );
+  },
+
+  /* 6: loop — 1D array/list traversal */
+  () => {
+    const len = R(5, 7);
+    const arr = Array.from({ length: len }, () => R(2, 18));
+    const mode = R(0, 2);
+    const d = R(2, 4);
+    let s = 0;
+    const r = [];
+    if (mode === 0) {
+      arr.forEach((v, idx) => {
+        const hit = v % d === 0;
+        if (hit) s += v;
+        r.push([idx, v, B(hit), s]);
+      });
+      return mk(
+        'loop',
+        'print',
+        s,
+        [sum(arr), s + d, s - arr[0], arr.filter((x) => x % d === 0).length],
+        ['i', 'A[i]', `A[i] % ${d} == 0`, 's'],
+        r,
+        { code: `A = ${fm(arr)}\ns = 0\nfor x in A:\n    if x % ${d} == 0:\n        s += x\nprint(s)` }
+      );
+    }
+    if (mode === 1) {
+      for (let i = 1; i < len; i++) {
+        const hit = arr[i] > arr[i - 1];
+        if (hit) s += 1;
+        r.push([i, `${arr[i]} > ${arr[i - 1]}`, B(hit), s]);
+      }
+      return mk(
+        'loop',
+        'print',
+        s,
+        [s + 1, Math.max(0, s - 1), len - 1, len],
+        ['i', 'A[i] > A[i-1]', 'if', 'k'],
+        r,
+        { code: `A = ${fm(arr)}\nk = 0\nfor i in range(1, len(A)):\n    if A[i] > A[i - 1]:\n        k += 1\nprint(k)` }
+      );
+    }
+    for (let i = 0; i < len; i += 2) {
+      s += arr[i];
+      r.push([i, arr[i], s]);
+    }
+    return mk(
+      'loop',
+      'print',
+      s,
+      [sum(arr), sum(arr) - s, s + arr[1], s - arr[0]],
+      ['i', 'A[i]', 's'],
+      r,
+      { code: `A = ${fm(arr)}\ns = 0\nfor i in range(0, len(A), 2):\n    s += A[i]\nprint(s)` }
+    );
+  },
+
+  /* loop — while n > 0 digit extraction algorithm */
+  () => {
+    const n0 = R(245, 9876);
+    const mode = R(0, 2);
+    let n = n0, res = 0;
+    const r = [];
+    while (n > 0) {
+      const d = n % 10;
+      if (mode === 0) {
+        if (d % 2 === 0) res += d;
+      } else if (mode === 1) {
+        res = res * 10 + d;
+      } else {
+        if (d > 4) res += 1;
+      }
+      n = Math.floor(n / 10);
+      r.push([d, res, n]);
+    }
+    const D = [...String(n0)].map(Number);
+    const codes = [
+      `n = ${n0}\ns = 0\nwhile n > 0:\n    d = n % 10\n    if d % 2 == 0:\n        s += d\n    n //= 10\nprint(s)`,
+      `n = ${n0}\nr = 0\nwhile n > 0:\n    r = r * 10 + n % 10\n    n //= 10\nprint(r)`,
+      `n = ${n0}\nk = 0\nwhile n > 0:\n    if n % 10 > 4:\n        k += 1\n    n //= 10\nprint(k)`
+    ];
+    return mk(
+      'loop',
+      'print',
+      res,
+      [sum(D), D.length, +[...D].reverse().join(''), res + 2, Math.max(0, res - 1)],
+      ['d = n % 10', 'res', 'n // 10'],
+      r,
+      { code: codes[mode] }
+    );
+  },
+
+  /* 7: str — list mutations */
+  () => {
+    const l = [R(1, 5), R(1, 9), R(1, 5), R(1, 9)];
+    const v = l[0];
+    const q = [...l];
+    const r = [['L', fm(q)]];
+    const code = [`L = ${fm(l)}`];
+    for (let s = 0; s < 3; s++) {
+      const o = P(['append', 'insert', 'pop', 'pop0', 'popi']);
+      const x = P([v, R(1, 9)]);
+      const i = R(1, 2);
+      let line = '';
+      let note = '';
+      if (o === 'append') {
+        q.push(x);
+        line = `L.append(${x})`;
+      } else if (o === 'insert') {
+        q.splice(i, 0, x);
+        line = `L.insert(${i}, ${x})`;
+      } else {
+        const g = o === 'pop' ? q.pop() : o === 'pop0' ? q.shift() : q.splice(i, 1)[0];
+        line = `L.pop(${o === 'pop' ? '' : o === 'pop0' ? 0 : i})`;
+        note = ` → ${g}`;
+      }
+      code.push(line);
+      r.push([line + note, fm(q)]);
+    }
+    const asks = [
+      ['L', fm(q)],
+      ['len(L)', q.length],
+      ['sum(L)', sum(q)],
+      [`L.count(${v})`, q.filter((e) => e === v).length],
+      ['L[1:]', fm(q.slice(1))],
+      ['L[::-1]', fm([...q].reverse())],
+      ['L[::2]', fm(q.filter((_, idx) => idx % 2 === 0))]
+    ];
+    const [e, ans] = P(asks);
+    code.push(`print(${e})`);
+    r.push([e, ans]);
+    const isL = String(ans)[0] === '[';
+    return mk(
+      'str',
+      'print',
+      ans,
+      isL ? [fm(q), fm(l), fm(q.slice(0, -1)), fm([...q].reverse())] : [ans + 1, ans - 1, ans + 2, q.length + 2],
+      ['op', 'result'],
+      r,
+      { code: code.join('\n') }
+    );
+  },
+
+  /* 8: str — list comprehensions */
+  () => {
+    const a = R(1, 4), n = a + R(5, 7);
+    const c = conds('x', 3, R(4, 7))[R(1, 6)];
+    const [e, f] = P([
+      ['x', (x) => x],
+      ['x * x', (x) => x * x],
+      ['x * 2', (x) => x * 2],
+      ['x + 1', (x) => x + 1],
+      ['x % 3', (x) => x % 3]
+    ]);
+    const xs = Array.from({ length: n - a }, (_, i) => a + i);
+    const out = xs.filter(c.f).map(f);
+    const ask = R(0, 2);
+    const val = (o) => [fm(o), sum(o), o.length][ask];
+    return mk(
+      'str',
+      'print',
+      val(out),
+      [
+        val([...xs, n].filter(c.f).map(f)),
+        val(xs.map(f)),
+        val(xs.filter((x) => !c.f(x)).map(f)),
+        val(xs.filter(c.f))
+      ],
+      ['x', c.py, e],
+      xs.map((x) => [x, B(c.f(x)), c.f(x) ? f(x) : '—']),
+      { code: `L = [${e} for x in range(${a}, ${n}) if ${c.py}]\nprint(${['L', 'sum(L)', 'len(L)'][ask]})` }
+    );
+  },
+
+  /* 9: str — string methods & slicing */
+  () => {
+    const w = ['kod', 'alma', 'data', 'massiv', 'fayl', 'sinaq', 'baza', 'kitab']
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 3);
+    const s = w.join(' '), i = R(0, 2), ch = P(['a', 'a', 'i', 's']);
+    const cnt = (x) => s.split(x).length - 1;
+    const j = w[i], a = R(1, 2), b = R(6, 9), st = R(2, 3);
+    const cut = (start, end, step) => {
+      let o = '';
+      for (let k = start; k < end && k < s.length; k += step) o += s[k];
+      return o;
+    };
+    const rev = [...s].reverse().join('');
+    const V = [
+      [`s.count("${ch}")`, cnt(ch), [cnt(ch) + 1, cnt(ch) + 2, 3, s.length]],
+      [`len(s.split()[${i}])`, j.length, [w[(i + 1) % 3].length, j.length + 1, j.length - 1, s.length]],
+      [`"-".join(s.split())`, w.join('-'), [w.join(''), s, w.join('-') + '-', [...w].reverse().join('-')]],
+      [`"".join(s.split()[::-1])`, [...w].reverse().join(''), [w.join(''), [...w].reverse().join(' '), rev, w[2] + w[0] + w[1]]],
+      [`s.replace("a", "o")`, s.replaceAll('a', 'o'), [s.replace('a', 'o'), s.replaceAll('o', 'a'), s, s.replaceAll('a', '')]],
+      [`len(s.replace("${ch}", ""))`, s.length - cnt(ch), [s.length, s.length - 1, s.replace(/ /g, '').length, s.length + cnt(ch)]],
+      [`s.split()[${i}][::-1]`, [...j].reverse().join(''), [j, w[(i + 1) % 3], j.slice(1), j.slice(0, -1)]],
+      [`s[${a}:${b}]`, cut(a, b, 1), [cut(a, b + 1, 1), cut(a - 1, b, 1), cut(a + 1, b, 1), cut(a, b - 1, 1)]],
+      [`s[${a}:${b}:${st}]`, cut(a, b, st), [cut(a, b + 1, st), cut(a - 1, b, st), cut(a + 1, b, st), cut(a, b, 1)]],
+      [`s[::-1]`, rev, [s, rev.slice(1), rev.slice(0, -1), [...w].reverse().join(' ')]],
+      [
+        `s.split()[${i}].count("a") * 10 + len(s.split())`,
+        (j.split('a').length - 1) * 10 + 3,
+        [cnt('a') * 10 + 3, j.length * 10 + 3, (j.split('a').length - 1) * 10 + s.length, 3]
+      ]
+    ];
+    const [e, ans, wr] = P(V);
+    return mk('str', 'print', ans, wr, ['expr', 'value'], [['s', s], ['s.split()', fm(w)], [e, ans]], {
+      code: `s = "${s}"\nprint(${e})`
+    });
+  },
+
+  /* str — negative indices & concatenated slices */
+  () => {
+    const word = P(['ALQORITM', 'INFORMATIKA', 'PROQRAM', 'KOMPYUTER', 'ALFABET']);
+    const k = R(2, 4);
+    const m = R(1, 3);
+    const V = [
+      [`s[:${k}] + s[-${m}:]`, word.slice(0, k) + word.slice(-m), [word.slice(0, k) + word.slice(0, m), word.slice(1, k + 1) + word.slice(-m), word.slice(-k) + word.slice(0, m)]],
+      [`s[-1] + s[-${k}] + s[1]`, word.at(-1) + word.at(-k) + word[1], [word[0] + word[k] + word[1], word.at(-1) + word.at(-k - 1) + word[1], word.slice(-k)]],
+      [`s[1:-1:2]`, word.slice(1, -1).split('').filter((_, i) => i % 2 === 0).join(''), [word.split('').filter((_, i) => i % 2 === 0).join(''), word.slice(1).split('').filter((_, i) => i % 2 === 0).join(''), word.slice(1, -1)]],
+      [`s[::-2]`, [...word].reverse().filter((_, i) => i % 2 === 0).join(''), [[...word].reverse().join(''), word.split('').filter((_, i) => i % 2 === 0).join(''), [...word].reverse().slice(1).filter((_, i) => i % 2 === 0).join('')]]
+    ];
+    const [expr, ans, wr] = P(V);
+    return mk('str', 'print', ans, wr, ['s', expr], [[word, ans]], { code: `s = "${word}"\nprint(${expr})` });
+  },
+
+  /* 10: py — functions and variable scope */
+  () => {
+    const a = R(2, 9), b = R(2, 9), c = R(2, 5);
+    const V = [
+      [
+        `x = ${a}\ndef f():\n    x = ${b}\n    return x\nprint(f() * 10 + x)`,
+        b * 10 + a,
+        [b * 11, a * 11, a * 10 + b],
+        [['local x', b], ['global x', a]]
+      ],
+      [
+        `x = ${a}\ndef f():\n    global x\n    x = x + ${b}\n    return x\ny = f()\nprint(x + y)`,
+        2 * (a + b),
+        [a + a + b, a + b, a + 2 * b],
+        [['x after f()', a + b], ['y', a + b]]
+      ],
+      [
+        `def f(a, b=${c}):\n    return a * b\nprint(f(${a}) + f(${a}, ${b}))`,
+        a * c + a * b,
+        [a * b * 2, a * c * 2, a + b + c],
+        [[`f(${a})`, a * c], [`f(${a}, ${b})`, a * b]]
+      ],
+      [
+        `def f(L):\n    L.append(${b})\nL = [${a}]\nf(L)\nf(L)\nprint(sum(L))`,
+        a + 2 * b,
+        [a, a + b, 2 * a + b],
+        [['L', fm([a, b, b])]]
+      ],
+      [
+        `def f(L):\n    L = L + [${b}]\n    return len(L)\nL = [${a}]\nprint(f(L) * 10 + len(L))`,
+        21,
+        [22, 11, 12],
+        [['local L', fm([a, b])], ['global L', fm([a])]]
+      ],
+      [
+        `def f(n):\n    for i in range(2, n + 1):\n        if n % i == 0:\n            return i\n    return 0\nprint(f(${a * c}))`,
+        [2, 3, 5, 7].find((p) => (a * c) % p === 0),
+        [a * c, a, c, 0],
+        [['n', a * c]]
+      ],
+      [
+        `def f(x):\n    return x + ${b}\ndef g(x):\n    return x * ${c}\nprint(f(g(${a})) - g(f(${a})))`,
+        a * c + b - (a + b) * c,
+        [(a + b) * c - (a * c + b), 0, b * c - b],
+        [['f(g(a))', a * c + b], ['g(f(a))', (a + b) * c]]
+      ],
+      [
+        `def f(x):\n    x = x * 2\n    return x\nx = ${a}\ny = f(x)\nprint(x * 10 + y)`,
+        a * 12,
+        [a * 22, a * 21, a * 11],
+        [['x (global)', a], ['y', 2 * a]]
+      ]
+    ];
+    const [code, ans, wr, r] = P(V);
+    return mk('py', 'print', ans, wr, ['name', 'value'], r, { code });
+  },
+
+  /* 11: py — sequential variable reassignment & swaps */
+  () => {
+    let a = R(2, 9), b = R(2, 9), c = R(2, 9);
+    const r = [['start', a, b, c]];
+    const start = `a, b, c = ${a}, ${b}, ${c}`;
+    const old = a * 100 + b * 10 + c;
+    const lines = [start];
+    const ops = [
+      ['a = a + b', () => (a += b)],
+      ['b = a - c', () => (b = a - c)],
+      ['c = a * 2 - b', () => (c = a * 2 - b)],
+      ['a, b = b, a', () => ([a, b] = [b, a])]
+    ]
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 3);
+    for (const [s, f] of ops) {
+      f();
+      lines.push(s);
+      r.push([s, a, b, c]);
+    }
+    const x = a + b * 2 + c * 3;
+    return mk(
+      'py',
+      'print',
+      x,
+      [old, a + b + c, c + b * 2 + a * 3, x + 2, x - 3],
+      ['step', 'a', 'b', 'c'],
+      r,
+      { code: lines.join('\n') + '\nprint(a + b * 2 + c * 3)' }
+    );
+  },
+
+  /* py — recursive functions (classic DİM Blok exam question) */
+  () => {
+    const mode = R(0, 2);
+    const c = R(1, 3);
+    const r = [];
+    if (mode === 0) {
+      const n = R(5, 7);
+      const f = (k) => {
+        if (k <= 1) return 1;
+        return f(k - 1) + c * f(k - 2);
+      };
+      for (let i = 1; i <= n; i++) r.push([`f(${i})`, f(i)]);
+      const ans = f(n);
+      return mk('py', 'print', ans, [f(n - 1), ans + c, ans - 1, n * c + 1], ['call', 'return'], r, {
+        code: `def f(n):\n    if n <= 1:\n        return 1\n    return f(n - 1) + ${c} * f(n - 2)\n\nprint(f(${n}))`
+      });
+    }
+    if (mode === 1) {
+      const n = R(9, 15);
+      const f = (k) => {
+        if (k <= 1) return 1;
+        if (k % 2 === 0) return k + f(Math.floor(k / 2));
+        return c + f(k - 1);
+      };
+      const trace = (k) => {
+        const v = f(k);
+        r.push([`f(${k})`, v]);
+      };
+      let cur = n;
+      const chain = [];
+      while (cur > 1) {
+        chain.push(cur);
+        cur = cur % 2 === 0 ? Math.floor(cur / 2) : cur - 1;
+      }
+      chain.push(1);
+      chain.reverse().forEach(trace);
+      const ans = f(n);
+      return mk('py', 'print', ans, [ans + 1, ans - 1, ans + c, n + c], ['call', 'return'], r, {
+        code: `def f(n):\n    if n <= 1:\n        return 1\n    if n % 2 == 0:\n        return n + f(n // 2)\n    return ${c} + f(n - 1)\n\nprint(f(${n}))`
+      });
+    }
+    const n = R(4, 6);
+    const f = (k) => (k <= 0 ? c : k * 2 + f(k - 1));
+    for (let i = 0; i <= n; i++) r.push([`f(${i})`, f(i)]);
+    const ans = f(n);
+    return mk('py', 'print', ans, [ans - c, ans + 2, f(n - 1), n * 2 + c], ['call', 'return'], r, {
+      code: `def f(n):\n    if n <= 0:\n        return ${c}\n    return n * 2 + f(n - 1)\n\nprint(f(${n}))`
+    });
+  },
+
+  /* py — 2D matrix diagonals & ASCII ord/chr */
+  () => {
+    if (Math.random() < 0.5) {
+      const M = Array.from({ length: 3 }, () => Array.from({ length: 3 }, () => R(1, 9)));
+      const mainDiag = M[0][0] + M[1][1] + M[2][2];
+      const secDiag = M[0][2] + M[1][1] + M[2][0];
+      const askMain = Math.random() < 0.5;
+      const ans = askMain ? mainDiag : secDiag;
+      const code = `A = [\n    ${fm(M[0])},\n    ${fm(M[1])},\n    ${fm(M[2])}\n]\ns = 0\nfor i in range(3):\n    s += A[i][${askMain ? 'i' : '2 - i'}]\nprint(s)`;
+      return mk(
+        'py',
+        'print',
+        ans,
+        [askMain ? secDiag : mainDiag, mainDiag + secDiag, ans + M[1][1], ans - 1],
+        ['i', 'element', 's'],
+        [0, 1, 2].map((i) => [i, askMain ? M[i][i] : M[i][2 - i], [0, 1, 2].slice(0, i + 1).reduce((a, idx) => a + (askMain ? M[idx][idx] : M[idx][2 - idx]), 0)]),
+        { code }
+      );
+    }
+    const base = P(['A', 'a']);
+    const startCode = base.charCodeAt(0);
+    const step = R(2, 6);
+    const ch = String.fromCharCode(startCode + step);
+    const d1 = R(2, 7), d2 = R(1, 6);
+    const s = `${base}${d1}${ch}${d2}`;
+    let res = 0;
+    const r = [];
+    for (const c of s) {
+      if (c >= '0' && c <= '9') {
+        res += Number(c);
+        r.push([c, 'digit', res]);
+      } else {
+        const diff = c.charCodeAt(0) - startCode;
+        res += diff;
+        r.push([c, `ord − ord('${base}') = ${diff}`, res]);
+      }
+    }
+    return mk(
+      'py',
+      'print',
+      res,
+      [d1 + d2, res + 1, res - 1, startCode + d1 + d2],
+      ['char', 'action', 's'],
+      r,
+      { code: `s = "${s}"\nt = 0\nfor c in s:\n    if "0" <= c <= "9":\n        t += int(c)\n    else:\n        t += ord(c) - ord("${base}")\nprint(t)` }
+    );
+  },
+
+  /* py — set & dict operations */
+  () => {
+    const a = R(1, 5), b = R(6, 9), c = R(1, 5);
+    if (Math.random() < 0.5) {
+      const L = [a, b, a, c, b, a, R(1, 9)];
+      const uniq = [...new Set(L)];
+      const ans = uniq.length * 10 + sum(uniq);
+      return mk(
+        'py',
+        'print',
+        ans,
+        [L.length * 10 + sum(L), uniq.length * 10 + sum(L), L.length * 10 + sum(uniq), ans + 10],
+        ['expr', 'value'],
+        [['L', fm(L)], ['set(L)', `{${uniq.join(', ')}}`], ['len * 10 + sum', ans]],
+        { code: `L = ${fm(L)}\nS = set(L)\nprint(len(S) * 10 + sum(S))` }
+      );
+    }
+    const d = { a, b };
+    const x = R(2, 6), y = R(3, 8);
+    const ans = (d.a + x) + y + (d.b + y);
+    return mk(
+      'py',
+      'print',
+      ans,
+      [a + b + x + y, ans - y, ans + x, a + x + y],
+      ['step', 'd'],
+      [['start', `{a: ${a}, b: ${b}}`], ['d["a"] += ' + x, `{a: ${a + x}, b: ${b}}`], ['d["b"] += d.get("c", ' + y + ')', `{a: ${a + x}, b: ${b + y}}`]],
+      { code: `d = {"a": ${a}, "b": ${b}}\nd["a"] += ${x}\nd["b"] += d.get("c", ${y})\nprint(sum(d.values()))` }
+    );
+  },
+
+  /* num 1 — mixed-base arithmetic expression: (A)16 + (B)8 - (C)2 */
+  () => {
+    const a = R(20, 62);
+    const b = R(12, 55);
+    const c = R(5, Math.min(28, a + b - 2));
+    const val = a + b - c;
+    const h = a.toString(16).toUpperCase();
+    const o = b.toString(8);
+    const bi = c.toString(2);
+    const targetBase = P([10, 10, 8, 16]);
+    const ans = val.toString(targetBase).toUpperCase();
+    const q = (az, en) => ({ code: C.lang === 'az' ? az : en, plain: 1 });
+    return mk(
+      'num',
+      'solve',
+      ans,
+      [
+        (a + b + c).toString(targetBase).toUpperCase(),
+        (val + 1).toString(targetBase).toUpperCase(),
+        Math.max(1, val - 1).toString(targetBase).toUpperCase(),
+        (val + 8).toString(targetBase).toUpperCase()
+      ],
+      ['term', 'decimal'],
+      [[`(${h})₁₆`, a], [`(${o})₈`, b], [`(${bi})₂`, c], [`result (${targetBase})`, `${ans} (${val}₁₀)`]],
+      q(
+        `Hesablayın: (${h})₁₆ + (${o})₈ − (${bi})₂ = ? (${targetBase}-lik say sistemində)`,
+        `Compute: (${h})₁₆ + (${o})₈ − (${bi})₂ = ? (in base ${targetBase})`
+      )
+    );
+  },
+
+  /* num 2 — direct Octal <-> Hexadecimal conversions (triads & tetrads) */
+  () => {
+    const n = R(80, 500);
+    const s8 = n.toString(8);
+    const s16 = n.toString(16).toUpperCase();
+    const s2 = n.toString(2);
+    const toHex = Math.random() < 0.5;
+    const q = (az, en) => ({ code: C.lang === 'az' ? az : en, plain: 1 });
+    if (toHex) {
+      return mk(
+        'num',
+        'solve',
+        s16,
+        [(n + 1).toString(16).toUpperCase(), Math.max(1, n - 1).toString(16).toUpperCase(), (n + 16).toString(16).toUpperCase(), s8],
+        ['step', 'value'],
+        [[`(${s8})₈`, '8-lik'], [`(${s2})₂`, '2-lik (triadalar)'], [`(${s16})₁₆`, `16-lıq (${n}₁₀)`]],
+        q(`(${s8})₈ ədədini 16-lıq say sisteminə çevirin:`, `Convert (${s8})₈ from octal to hexadecimal:`)
+      );
+    }
+    return mk(
+      'num',
+      'solve',
+      s8,
+      [(n + 1).toString(8), Math.max(1, n - 1).toString(8), (n + 8).toString(8), String(n)],
+      ['step', 'value'],
+      [[`(${s16})₁₆`, '16-lıq'], [`(${s2})₂`, '2-lik (tetradalar)'], [`(${s8})₈`, `8-lik (${n}₁₀)`]],
+      q(`(${s16})₁₆ ədədini 8-lik say sisteminə çevirin:`, `Convert (${s16})₁₆ from hexadecimal to octal:`)
+    );
+  },
+
+  /* num 3 — power-of-2 expression binary '1' or '0' bit count */
+  () => {
+    const e3 = R(1, 3);
+    const e2 = e3 + R(2, 5);
+    const e1 = e2 + R(2, 5);
+    const fmtPow = (e) => (e % 3 === 0 ? `8^${e / 3}` : e % 2 === 0 ? `4^${e / 2}` : `2^${e}`);
+    const bigVal = (1n << BigInt(e1)) + (1n << BigInt(e2)) - (1n << BigInt(e3));
+    const binStr = bigVal.toString(2);
+    const ones = binStr.split('1').length - 1;
+    const zeros = binStr.split('0').length - 1;
+    const askOnes = Math.random() < 0.65;
+    const ans = askOnes ? ones : zeros;
+    const q = (az, en) => ({ code: C.lang === 'az' ? az : en, plain: 1 });
+    return mk(
+      'num',
+      'solve',
+      ans,
+      [askOnes ? zeros : ones, ans + 1, Math.max(0, ans - 1), e1 + 1],
+      ['expression', 'value'],
+      [['2-nin qüvvətləri', `2^${e1} + 2^${e2} − 2^${e3}`], ['ikilik yazılış', binStr], [askOnes ? '"1" sayı' : '"0" sayı', ans]],
+      q(
+        `${fmtPow(e1)} + ${fmtPow(e2)} − ${fmtPow(e3)} ifadəsinin ikilik yazılışında neçə "${askOnes ? '1' : '0'}" rəqəmi var?`,
+        `How many "${askOnes ? '1' : '0'}" digits are in the binary form of ${fmtPow(e1)} + ${fmtPow(e2)} − ${fmtPow(e3)}?`
+      )
+    );
+  },
+
+  /* num 4 — unknown base x equation: (digits)_x = N_10 */
+  () => {
+    const x = R(5, 12);
+    const n = R(x + 3, x * x - 1);
+    const repr = n.toString(x).toUpperCase();
+    const d1 = Math.floor(n / x);
+    const d0 = n % x;
+    const q = (az, en) => ({ code: C.lang === 'az' ? az : en, plain: 1 });
+    return mk(
+      'num',
+      'solve',
+      x,
+      [x + 1, x - 1, x + 2, Math.max(2, x - 2)],
+      ['equation', 'step'],
+      [[`(${repr})ₓ = ${n}₁₀`, `${d1}·x + ${d0} = ${n}`], [`${d1}·x = ${n - d0}`, `x = ${x}`]],
+      q(
+        `(${repr})ₓ = ${n}₁₀ bərabərliyindən x say sisteminin əsasını tapın:`,
+        `Find the base x from the equality (${repr})ₓ = ${n}₁₀:`
+      )
+    );
+  },
+
+  /* num 5 — ASCII & Number Systems (Hex / Octal / Binary codes of characters) */
+  () => {
+    const isUpper = Math.random() < 0.5;
+    const refChar = isUpper ? 'A' : 'a';
+    const refCode = refChar.charCodeAt(0);
+    const offset = R(1, 14);
+    const targetCode = refCode + offset;
+    const targetChar = String.fromCharCode(targetCode);
+    const base = P([16, 8]);
+    const encoded = targetCode.toString(base).toUpperCase();
+    const askCode = Math.random() < 0.6;
+    const q = (az, en) => ({ code: C.lang === 'az' ? az : en, plain: 1 });
+    if (askCode) {
+      return mk(
+        'num',
+        'solve',
+        encoded,
+        [(targetCode + 1).toString(base).toUpperCase(), (targetCode - 1).toString(base).toUpperCase(), refCode.toString(base).toUpperCase(), String(targetCode)],
+        ['step', 'value'],
+        [[`'${refChar}' kodu`, `${refCode}₁₀`], [`'${targetChar}' kodu (10-luq)`, `${refCode} + ${offset} = ${targetCode}₁₀`], [`${base}-lik kod`, encoded]],
+        q(
+          `ASCII cədvəlində '${refChar}' simvolunun onluq kodu ${refCode}-dir. '${targetChar}' simvolunun ${base}-lik say sistemində kodunu tapın:`,
+          `In ASCII, '${refChar}' has decimal code ${refCode}. Find the base-${base} code of '${targetChar}':`
+        )
+      );
+    }
+    return mk(
+      'num',
+      'solve',
+      targetChar,
+      [String.fromCharCode(targetCode + 1), String.fromCharCode(targetCode - 1), String.fromCharCode(targetCode + 2), refChar],
+      ['step', 'value'],
+      [[`(${encoded})_${base}`, `${targetCode}₁₀`], [`${targetCode} − ${refCode}`, `+${offset} ('${refChar}' → '${targetChar}')`]],
+      q(
+        `ASCII cədvəlində '${refChar}' simvolunun onluq kodu ${refCode}-dir. ${base}-lik kodu (${encoded})_${base} olan simvol hansıdır?`,
+        `In ASCII, '${refChar}' is ${refCode}₁₀. Which character has base-${base} code (${encoded})_${base}?`
+      )
+    );
+  },
+
+  /* num 6 — classic decimal <-> base conversions & binary 1s/0s */
+  () => {
+    const b = P([2, 3, 4, 5, 8, 16]);
+    const n = R(25, 250);
+    const o = n.toString(b).toUpperCase();
+    const kind = P(['to', 'from', 'ones', 'zeros']);
+    let x = n;
+    const r = [];
+    while (x) {
+      r.push([x, Math.floor(x / b), (x % b).toString(b).toUpperCase()]);
+      x = Math.floor(x / b);
+    }
+    const dg = [...o].map((c) => parseInt(c, b));
+    const H = ['n', `n // ${b}`, `n % ${b}`];
+    const q = (az, en) => ({ code: C.lang === 'az' ? az : en, plain: 1 });
+
+    if (kind === 'to') {
+      return mk(
+        'num',
+        'solve',
+        o,
+        [[...o].reverse().join(''), (n + 1).toString(b).toUpperCase(), (n - 1).toString(b).toUpperCase(), (n + b).toString(b).toUpperCase()],
+        H,
+        r,
+        q(`${n}₁₀ = ?  (${b}-lik say sistemində)`, `${n}₁₀ in base ${b} = ?`)
+      );
+    }
+    if (kind === 'from') {
+      return mk(
+        'num',
+        'solve',
+        n,
+        [n + 1, n - 1, n + b, sum(dg)],
+        ['digit', 'power', 'value'],
+        dg.map((d, i) => [d, `${b}^${dg.length - 1 - i}`, d * b ** (dg.length - 1 - i)]),
+        q(`(${o})_${b} ədədini onluq say sisteminə çevirin:`, `Convert (${o})_${b} to decimal:`)
+      );
+    }
+    const z = n.toString(2);
+    const isOne = kind === 'ones';
+    const c = z.split(isOne ? '1' : '0').length - 1;
+    return mk(
+      'num',
+      'solve',
+      c,
+      [z.length, z.length - c, c + 1, Math.max(0, c - 1)],
+      ['bit', 'count'],
+      [...z].map((d, i) => [d, z.slice(0, i + 1).split(isOne ? '1' : '0').length - 1]),
+      q(`${n}₁₀ ədədinin ikilik yazılışında neçə "${isOne ? '1' : '0'}" var?`, `How many "${isOne ? '1' : '0'}" bits are in ${n}₁₀?`)
+    );
+  },
+
+  /* num 7 — k-digit count, digit length, and positional expansion */
+  () => {
+    const b = P([2, 3, 4, 5, 8, 16]);
+    const k = R(2, b > 5 ? 3 : 4);
+    const kind = R(0, 2);
+    const q = (az, en) => ({ code: C.lang === 'az' ? az : en, plain: 1 });
+    if (kind === 0) {
+      const lo = b ** (k - 1);
+      const hi = b ** k - 1;
+      const c = hi - lo + 1;
+      return mk(
+        'num',
+        'solve',
+        c,
+        [b ** k, hi, lo, c + 1],
+        ['value', 'result'],
+        [['min', lo], ['max', hi], ['max − min + 1', c]],
+        q(`${b}-lik say sistemində neçə dənə ${k} rəqəmli natural ədəd var?`, `How many ${k}-digit natural numbers exist in base ${b}?`)
+      );
+    }
+    if (kind === 1) {
+      const diffDec = b ** k - 1 - b ** (k - 1);
+      return mk(
+        'num',
+        'solve',
+        diffDec,
+        [b ** k - 1, b ** (k - 1), diffDec + 1, diffDec - 1],
+        ['item', 'decimal'],
+        [['max', b ** k - 1], ['min', b ** (k - 1)], ['max − min', diffDec]],
+        q(
+          `${b}-lik sistemdə ən böyük və ən kiçik ${k} rəqəmli natural ədədlərin fərqini 10-luq sistemdə tapın:`,
+          `Find the decimal difference between the largest and smallest ${k}-digit natural numbers in base ${b}:`
+        )
+      );
+    }
+    const baseP = P([8, 16]);
+    const c2 = R(1, baseP - 1), c1 = R(0, baseP - 1), c0 = R(1, baseP - 1);
+    const ans = `${c2.toString(baseP)}${c1.toString(baseP)}${c0.toString(baseP)}`.toUpperCase();
+    return mk(
+      'num',
+      'solve',
+      ans,
+      [`${c2}${c1}${c0}0`, `${c0}${c1}${c2}`.toUpperCase(), String(c2 * baseP * baseP + c1 * baseP + c0), `${c2}${c0}`.toUpperCase()],
+      ['term', 'digit'],
+      [[`${c2}·${baseP}²`, c2.toString(baseP).toUpperCase()], [`${c1}·${baseP}¹`, c1.toString(baseP).toUpperCase()], [`${c0}·${baseP}⁰`, c0.toString(baseP).toUpperCase()]],
+      q(
+        `${c2}·${baseP}² + ${c1}·${baseP}¹ + ${c0} ifadəsinin ${baseP}-lik say sistemində yazılışını tapın:`,
+        `Write ${c2}·${baseP}² + ${c1}·${baseP}¹ + ${c0} in base ${baseP}:`
+      )
+    );
+  },
+
+  /* 13: logic — boolean expressions & operator precedence */
+  () => {
+    const a = R(2, 20), b = R(2, 20), c = R(2, 20);
+    const at = [
+      ['a > b', a > b],
+      ['a < c', a < c],
+      ['a % 2 == 0', a % 2 === 0],
+      ['b % 3 != 0', b % 3 !== 0],
+      ['c >= b', c >= b],
+      ['a == b', a === b]
+    ].sort(() => Math.random() - 0.5);
+    const [A, Bb, Cc] = at;
+    const x = A[1], y = Bb[1], z = Cc[1];
+    const [e, v] = P([
+      [`${A[0]} and ${Bb[0]} or ${Cc[0]}`, (x && y) || z],
+      [`not ${A[0]} or ${Bb[0]} and ${Cc[0]}`, !x || (y && z)],
+      [`not (${A[0]} or ${Bb[0]}) and ${Cc[0]}`, !(x || y) && z],
+      [`${A[0]} or not ${Bb[0]} and ${Cc[0]}`, x || (!y && z)],
+      [`(${A[0]} or ${Bb[0]}) and not ${Cc[0]}`, (x || y) && !z],
+      [`not ${A[0]} and not ${Bb[0]} or ${Cc[0]}`, (!x && !y) || z]
+    ]);
+    return mk(
+      'logic',
+      'print',
+      B(v),
+      [B(!v), 'None', 'Error', '1'],
+      ['expr', 'value'],
+      [...[A, Bb, Cc].map((p) => [p[0], B(p[1])]), ['result (not → and → or)', B(v)]],
+      { code: `a, b, c = ${a}, ${b}, ${c}\nprint(${e})` }
+    );
+  },
+
+  /* logic 2 — propositional formula with A, B, C in {0, 1} */
+  () => {
+    const A = R(0, 1), Bv = R(0, 1), Cv = R(0, 1);
+    const imp = (p, q) => (!p || q ? 1 : 0);
+    const eqv = (p, q) => (p === q ? 1 : 0);
+    const not = (p) => (p ? 0 : 1);
+    const and = (p, q) => (p && q ? 1 : 0);
+    const or = (p, q) => (p || q ? 1 : 0);
+    const V = [
+      ['(A ∧ ¬B) ∨ (B → C)', or(and(A, not(Bv)), imp(Bv, Cv))],
+      ['¬(A ∨ B) ∧ (C ↔ A)', and(not(or(A, Bv)), eqv(Cv, A))],
+      ['(A → B) ∧ (¬C ∨ A)', and(imp(A, Bv), or(not(Cv), A))],
+      ['(¬A ∧ B) → (C ∨ ¬B)', imp(and(not(A), Bv), or(Cv, not(Bv)))],
+      ['(A ↔ ¬B) ∨ (B ∧ C)', or(eqv(A, not(Bv)), and(Bv, Cv))]
+    ];
+    const [expr, ans] = P(V);
+    const q = (az, en) => ({ code: C.lang === 'az' ? az : en, plain: 1 });
+    return mk(
+      'logic',
+      'solve',
+      ans,
+      [ans ? 0 : 1, 2, -1],
+      ['A', 'B', 'C', expr],
+      [[A, Bv, Cv, ans]],
+      q(
+        `A = ${A}, B = ${Bv}, C = ${Cv} olduqda məntiqi ifadənin qiymətini tapın:\n${expr}`,
+        `Find the truth value (0 or 1) when A = ${A}, B = ${Bv}, C = ${Cv}:\n${expr}`
+      )
+    );
+  },
+
+  /* 14: info — information measurement & encoding (ASCII/Unicode, alphabet N=2^i, images, audio, transfer) */
+  () => {
+    const kind = P(['text', 'alphabet', 'image', 'audio', 'net']);
+    const q = (az, en) => ({ code: C.lang === 'az' ? az : en, plain: 1 });
+
+    if (kind === 'alphabet') {
+      const bits = R(5, 9);
+      const alphaSize = 2 ** bits;
+      const chars = R(4, 24) * 8;
+      const bytes = (chars * bits) / 8;
+      return mk(
+        'info',
+        'solve',
+        bytes,
+        [chars, chars * bits, bytes * 2, Math.max(1, bytes / 2)],
+        ['step', 'value'],
+        [['əlifba gücü N = 2ⁱ', `${alphaSize} = 2^${bits} → i = ${bits} bit`], ['ümumi bit', `${chars} × ${bits} = ${chars * bits} bit`], ['Bayt', `${bytes} Bayt`]],
+        q(
+          `${alphaSize} simvollu əlifba ilə yazılmış ${chars} simvoldan ibarət məlumatın həcmi neçə baytdır?`,
+          `How many bytes is a ${chars}-character message written using a ${alphaSize}-character alphabet?`
+        )
+      );
+    }
+
+    if (kind === 'text') {
+      const uni = Math.random() < 0.5;
+      const pages = P([8, 16, 32]);
+      const lines = P([32, 64]);
+      const perLine = P([32, 64]);
+      const bpc = uni ? 2 : 1;
+      const kb = (pages * lines * perLine * bpc) / 1024;
+      return mk(
+        'info',
+        'solve',
+        kb,
+        [kb * 2, Math.max(1, kb / 2), kb * 1024, pages * lines],
+        ['step', 'value'],
+        [['simvol sayı / chars', `${pages} × ${lines} × ${perLine} = ${pages * lines * perLine}`], ['1 simvol / char', `${bpc} Bayt`], ['KB', `${kb} KB`]],
+        q(
+          `${pages} səhifəlik mətnin hər səhifəsində ${lines} sətir, hər sətirdə ${perLine} simvol var. ${uni ? 'Unicode (16 bit)' : 'ASCII (8 bit)'} standartında bu mətnin həcmi neçə KB-dır?`,
+          `A ${pages}-page text has ${lines} lines per page and ${perLine} chars per line. What is its size in KB in ${uni ? 'Unicode (16-bit)' : 'ASCII (8-bit)'}?`
+        )
+      );
+    }
+
+    if (kind === 'image') {
+      const i = P([4, 8, 16, 24]);
+      const colors = i <= 16 ? `2^${i}` : '2²⁴';
+      const w = P([128, 256, 512]);
+      const h = P([64, 128, 256]);
+      const kb = (w * h * i) / 8 / 1024;
+      return mk(
+        'info',
+        'solve',
+        kb,
+        [kb * 2, kb * 8, Math.max(1, kb / 2), (w * h) / 1024],
+        ['step', 'value'],
+        [['piksel / pixels', `${w} × ${h} = ${w * h}`], ['rəng dərinliyi / depth', `${i} bit`], ['həcm / size', `${w * h * i} bit = ${kb} KB`]],
+        q(
+          `Ölçüsü ${w}×${h} piksel və rəng palitrası ${colors} rəngdən ibarət olan rastr təsvirin həcmi neçə KB-dır?`,
+          `What is the size in KB of a ${w}×${h} raster image with a palette of ${colors} colors?`
+        )
+      );
+    }
+
+    if (kind === 'audio') {
+      const ch = P([1, 2]);
+      const khz = P([8, 16, 32]);
+      const bits = P([8, 16]);
+      const sec = P([16, 32, 64]);
+      const kb = (ch * khz * 1000 * bits * sec) / 8 / 1024;
+      if (Number.isInteger(kb)) {
+        return mk(
+          'info',
+          'solve',
+          kb,
+          [kb * 2, kb * 8, Math.max(1, kb / 2), kb + 10],
+          ['formula', 'value'],
+          [['kanallar × tezlik', `${ch} × ${khz * 1000} Hz`], ['dərinlik × vaxt', `${bits} bit × ${sec} san`], ['KB', kb]],
+          q(
+            `Diskretləşmə tezliyi ${khz} kHs, dərinliyi ${bits} bit olan ${ch === 2 ? 'stereo (2 kanal)' : 'mono (1 kanal)'} səs faylının ${sec} saniyəlik həcmi neçə KB-dır?`,
+            `Find the size in KB of a ${sec}-second ${ch === 2 ? 'stereo (2-ch)' : 'mono (1-ch)'} audio file sampled at ${khz} kHz, ${bits}-bit:`
+          )
+        );
+      }
+      const mb = (ch * 1024 * 16 * sec) / 8 / 1024;
+      return mk(
+        'info',
+        'solve',
+        mb,
+        [mb * 2, mb * 8, Math.max(1, mb / 2), sec],
+        ['step', 'value'],
+        [['kanallar', ch], ['bayt/san', ch * 2048], ['MB', mb]],
+        q(
+          `Sürəti ${ch * 16} Kbit/san olan ${ch === 2 ? 'stereo' : 'mono'} audio axının ${sec * 512} saniyəlik həcmi neçə MB-dır?`,
+          `Find the size in MB of a ${sec * 512}-second audio stream at ${ch * 16} Kbit/s:`
+        )
+      );
+    }
+
+    const speedKbps = P([64, 128, 256, 512]);
+    const sec = R(4, 25);
+    const sizeKB = (speedKbps * sec) / 8;
+    return mk(
+      'info',
+      'solve',
+      sec,
+      [sec * 8, Math.max(1, Math.round(sec / 8)), sec + 4, sizeKB],
+      ['step', 'value'],
+      [['fayl həcmi / size', `${sizeKB} KB = ${sizeKB * 8} Kbit`], ['sürət / speed', `${speedKbps} Kbit/san`], ['vaxt / time', `${sec} san`]],
+      q(
+        `Ötürmə sürəti ${speedKbps} Kbit/san olan şəbəkə ilə ${sizeKB} KB həcmində fayl neçə saniyəyə ötürülər?`,
+        `How many seconds does it take to transfer a ${sizeKB} KB file over a ${speedKbps} Kbit/s connection?`
+      )
+    );
+  },
+
+  /* 15: graph — DAG path counting (A -> K or A -> M -> K) */
+  () => {
+    const nodes = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'K'];
+    const pos = {
+      A: [36, 110],
+      B: [130, 42],
+      C: [130, 110],
+      D: [130, 178],
+      E: [240, 42],
+      F: [240, 110],
+      G: [240, 178],
+      K: [340, 110]
+    };
+    const edges = [
+      ['A', 'B'],
+      ['A', 'C'],
+      ['A', 'D'],
+      ['B', 'E'],
+      ['C', 'F'],
+      ['D', 'G'],
+      ['E', 'K'],
+      ['F', 'K'],
+      ['G', 'K']
+    ];
+    const extras = [
+      ['B', 'C'],
+      ['C', 'D'],
+      ['B', 'F'],
+      ['C', 'E'],
+      ['C', 'G'],
+      ['D', 'F'],
+      ['E', 'F'],
+      ['F', 'G']
+    ]
+      .sort(() => Math.random() - 0.5)
+      .slice(0, R(3, 5));
+    const allEdges = [...edges, ...extras];
+
+    const countPaths = (start, end, forbid = null) => {
+      const dp = Object.fromEntries(nodes.map((u) => [u, 0]));
+      dp[start] = 1;
+      for (const u of nodes) {
+        if (u === forbid) {
+          dp[u] = 0;
+          continue;
+        }
+        for (const [x, y] of allEdges) {
+          if (x === u && y !== forbid) dp[y] += dp[x];
+        }
+      }
+      return { total: dp[end], dp };
+    };
+
+    const viaMode = Math.random() < 0.45;
+    const via = P(['B', 'C', 'D', 'E', 'F', 'G']);
+    let ans = 0;
+    let rows = [];
+    let p1 = 0;
+    let p2 = 0;
+    const allRes = countPaths('A', 'K');
+
+    if (viaMode) {
+      p1 = countPaths('A', via).total;
+      p2 = countPaths(via, 'K').total;
+      ans = p1 * p2;
+      rows = [
+        [`A → ${via}`, p1],
+        [`${via} → K`, p2],
+        [`A → ${via} → K`, `${p1} × ${p2} = ${ans}`]
+      ];
+    } else {
+      ans = allRes.total;
+      rows = nodes.map((u) => [u, allRes.dp[u]]);
+    }
+
+    const svgLines = allEdges
+      .map(([u, v]) => {
+        const [x1, y1] = pos[u];
+        const [x2, y2] = pos[v];
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const dist = Math.hypot(dx, dy);
+        const r = 16;
+        const sx = (x1 + (dx / dist) * r).toFixed(1);
+        const sy = (y1 + (dy / dist) * r).toFixed(1);
+        const ex = (x2 - (dx / dist) * (r + 3)).toFixed(1);
+        const ey = (y2 - (dy / dist) * (r + 3)).toFixed(1);
+        return `<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" marker-end="url(#ga)"/>`;
+      })
+      .join('');
+
+    const svgNodes = nodes
+      .map((u) => {
+        const [x, y] = pos[u];
+        const isVia = viaMode && u === via;
+        return `<circle cx="${x}" cy="${y}" r="15" class="${isVia ? 'via' : ''}"/><text x="${x}" y="${y + 5}">${u}</text>`;
+      })
+      .join('');
+
+    const graphSvg = `<svg class="graph-svg" width="380" viewBox="0 0 380 220" role="img"><defs><marker id="ga" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z"/></marker></defs>${svgLines}${svgNodes}</svg>`;
+
+    const promptText = viaMode
+      ? C.lang === 'az'
+        ? `Şəkildəki qrafda ${via} təpəsindən keçməklə A-dan K-ya neçə müxtəlif yol var?`
+        : `How many distinct paths go from A to K passing through ${via}?`
+      : C.lang === 'az'
+      ? 'Şəkildəki qrafda A təpəsindən K təpəsinə neçə müxtəlif yol var?'
+      : 'How many distinct directed paths go from vertex A to K?';
+
+    return mk(
+      'graph',
+      'solve',
+      ans,
+      viaMode ? [allRes.total, p1 + p2, ans + 2, Math.max(1, ans - 2)] : [ans + 1, Math.max(1, ans - 1), ans + 2, ans + 3],
+      ['təpə / path', 'yollar / count'],
+      rows,
+      { flow: `<div class="text-sm mb-1" style="color: var(--fg);">${esc(promptText)}</div>` + graphSvg }
+    );
+  }
+];
+
+/* Map each generator index to its single strict topic category */
+const CAT = G.map((g) => g().cat);
+const clean = (s) => s !== '' && !/undefined|NaN|Infinity|\d\.\d/.test(s);
+
+function gen(last, allowedIds = null) {
+  let ids = allowedIds
+    ? [...allowedIds]
+    : G.map((_, i) => i).filter((i) => C.topic === 'all' || CAT[i] === C.topic);
+  if (ids.length > 1) ids = ids.filter((i) => i !== last);
+  const id = P(ids);
+  let q;
+  do {
+    q = G[id]();
+  } while (!clean(q.ans) || q.ans === '[]');
+  q.id = id;
+
+  const set = new Set([q.ans]);
+  for (const w of q.w) {
+    if (set.size < 5 && clean(w)) set.add(w);
+  }
+  for (let i = 0; set.size < 5 && i < 80; i++) {
+    const a = q.ans;
+    const w = /\d/.test(a)
+      ? a.replace(/\d+(?!.*\d)/, (n) => Math.max(0, +n + P([1, 2, 3, 4, 5, 10])))
+      : P([[...a].reverse().join(''), a.slice(1), a.slice(0, -1), a + a[0], a[0] + a, a.slice(2) + a.slice(0, 2)]);
+    if (clean(w)) set.add(w);
+  }
+  q.opts = [...set].sort(() => Math.random() - 0.5);
+  return q;
+}
+
+const hl = (c) =>
+  esc(c).replace(
+    /("[^"]*")|\b(for|in|while|if|continue|break|def|return|print|range|len|str|and|or|not|global)\b|\b(\d+)\b/g,
+    (m, s, k) => `<span class="${s ? 's' : k ? 'k' : 'n'}">${m}</span>`
+  );
+
+const body = (q) =>
+  `<div class="q mb-3 text-sm" style="color: var(--fg);">${t(q.k)}</div>` +
+  (q.flow || `<pre class="code-box"${q.plain ? ' style="white-space:pre-wrap"' : ''}>${q.plain ? esc(q.code) : hl(q.code)}</pre>`);
+
+/* ---------- Runtime State & Sound ---------- */
+let S, tick, wait, tab = false, ac;
+
+function beep(ok) {
+  if (!C.sound) return;
+  try {
+    ac ??= new AudioContext();
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = ok ? 'sine' : 'square';
+    o.frequency.value = ok ? 880 : 140;
+    g.gain.setValueAtTime(0.07, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.15);
+    o.connect(g).connect(ac.destination);
+    o.start();
+    o.stop(ac.currentTime + 0.16);
+  } catch {
+    /* Web Audio blocked before gesture */
+  }
+}
+
+const key = () => [C.mode, C.n, C.topic, C.input].join('|');
+const bestText = () => {
+  const b = stats.best[key()];
+  return b == null ? '—' : C.mode === 'sprint' ? b.toFixed(1) + 's' : b;
+};
+
+function reset(drillIds = null) {
+  clearInterval(tick);
+  clearTimeout(wait);
+  S = {
+    on: false,
+    done: false,
+    log: [],
+    streak: 0,
+    bs: 0,
+    lives: C.n,
+    lock: false,
+    drillIds: drillIds && drillIds.length ? drillIds : null
+  };
+  nav();
+  $('#hint').textContent = t('hint');
+  if (S.drillIds) return start();
+  $('#app').innerHTML = `
+    <div class="card p-6">
+      <p class="mt-0 mb-3 text-base">${t('start')}</p>
+      <p class="text-sm mb-5" style="color: var(--mut);">
+        ${t('best')}: <strong style="color: var(--fg);">${bestText()}</strong><br>
+        ${t('total')}: <strong style="color: var(--fg);">${stats.streak}</strong> · ${t('runs')}: <strong style="color: var(--fg);">${stats.hist.length}</strong>
+      </p>
+      <button type="button" class="px-4 py-2 rounded-lg font-bold cursor-pointer" style="background: var(--acc); color: var(--bg);" data-go="start">
+        ▶ ${t('startBtn')} (${t(C.mode)} ${C.n})
+      </button>
+    </div>`;
+}
+
+function start() {
+  S.on = true;
+  S.t0 = performance.now();
+  tick = setInterval(hud, 100);
+  next();
+}
+
+function hud() {
+  const e = (performance.now() - S.t0) / 1000;
+  if (!S.drillIds && C.mode === 'time' && e >= C.n) return finish();
+  const h = $('#hud');
+  if (!h) return;
+  const target = S.drillIds ? S.drillIds.length : C.n;
+  h.innerHTML =
+    `<span>${!S.drillIds && C.mode === 'time' ? Math.ceil(C.n - e) : e.toFixed(1)}s</span>` +
+    `<span>🔥 ${S.streak}</span>` +
+    (S.drillIds || C.mode === 'sprint'
+      ? `<span>${S.log.length}/${target}</span>`
+      : C.mode === 'survival'
+      ? `<span>${t('lives')} ${S.lives}</span>`
+      : '');
+}
+
+function next() {
+  S.q = gen(S.q?.id, S.drillIds);
+  S.lock = false;
+  S.qt = performance.now();
+  const q = S.q;
+  $('#app').innerHTML = `
+    <div class="card p-5" id="card">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="flex gap-5 text-xl font-bold" style="color: var(--acc);" id="hud"></div>
+        <span class="text-xs px-2 py-0.5 rounded" style="background: var(--bg); color: var(--mut);">${t(q.cat)}</span>
+      </div>
+      ${body(q)}
+      ${
+        C.input === 'choice'
+          ? `<div class="grid gap-2 mt-4">${q.opts
+              .map(
+                (o, i) =>
+                  `<button type="button" class="opt-btn" data-opt="${i}"><b>${i + 1} ${'ABCDE'[i]}</b>${esc(o)}</button>`
+              )
+              .join('')}</div>`
+          : `<input id="in" class="ans-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${t('ph')}">`
+      }
+    </div>`;
+  hud();
+  $('#in')?.focus();
+}
+
+const norm = (s, a) => {
+  s = s.trim().toLowerCase().replace(/^["']|["']$/g, '');
+  if (a[0] === '[') return s.replace(/[\s\[\]]/g, '');
+  return /^-?\d+$/.test(a) ? s.replace(/\s/g, '') : s;
+};
+
+function answer(v) {
+  if (!S.on || S.lock || !v.trim()) return;
+  if (!S.drillIds && C.mode === 'time' && performance.now() - S.t0 >= C.n * 1000) return finish();
+  S.lock = true;
+  const q = S.q;
+  const ok = C.input === 'choice' ? v === q.ans : norm(v, q.ans) === norm(q.ans, q.ans);
+  const elapsed = (performance.now() - S.qt) / 1000;
+
+  S.log.push({ q, v, ok, s: elapsed });
+  S.streak = ok ? S.streak + 1 : 0;
+  S.bs = Math.max(S.bs, S.streak);
+  if (!S.drillIds && !ok && C.mode === 'survival') S.lives--;
+
+  /* Record topic-level accuracy and speed */
+  const tp = (stats.topics[q.cat] ??= { n: 0, ok: 0, sec: 0 });
+  tp.n++;
+  if (ok) tp.ok++;
+  tp.sec += elapsed;
+  save('dimS_v1', stats);
+
+  beep(ok);
+
+  $('#card').classList.add(ok ? 'ok' : 'no');
+  document.querySelectorAll('[data-opt]').forEach((b) => {
+    const o = q.opts[b.dataset.opt];
+    if (o === q.ans) b.classList.add('good');
+    else if (o === v) b.classList.add('bad');
+  });
+  const inp = $('#in');
+  if (inp && !ok) {
+    inp.value = `${v} ✗ → ${q.ans}`;
+    inp.readOnly = true;
+  }
+  hud();
+
+  const over = S.drillIds
+    ? S.log.length >= S.drillIds.length
+    : (C.mode === 'sprint' && S.log.length >= C.n) || (C.mode === 'survival' && S.lives <= 0);
+  if (over) {
+    clearInterval(tick);
+    S.end = performance.now();
+  }
+  wait = setTimeout(over ? finish : next, ok ? 280 : 1100);
+}
+
+function finish() {
+  if (S.done) return;
+  S.done = true;
+  S.on = false;
+  clearInterval(tick);
+  clearTimeout(wait);
+
+  const el = !S.drillIds && C.mode === 'time' ? C.n : ((S.end || performance.now()) - S.t0) / 1000;
+  const n = S.log.length;
+  const good = S.log.filter((x) => x.ok).length;
+  const avg = n ? S.log.reduce((a, x) => a + x.s, 0) / n : 0;
+  const acc = n ? (good / n) * 100 : 0;
+  const qpm = ((n / Math.max(el, 1)) * 60).toFixed(1);
+  S.shareText = `dimtype · ${t(C.topic)} · ${qpm} QPM · ${acc.toFixed(0)}% (${good}/${n}) · 🔥 ${S.bs}`;
+
+  if (!S.drillIds) {
+    const k = key();
+    const old = stats.best[k];
+    if (C.mode === 'time' && good > (old ?? 0)) stats.best[k] = good;
+    if (C.mode === 'survival' && S.bs > (old ?? 0)) stats.best[k] = S.bs;
+    if (C.mode === 'sprint' && n === C.n && acc >= 80 && (old == null || avg < old)) stats.best[k] = avg;
+    stats.streak = Math.max(stats.streak, S.bs);
+    if (n) stats.hist = [...stats.hist, { k, acc, avg, d: Date.now() }].slice(-100);
+    save('dimS_v1', stats);
+  }
+
+  const max = Math.max(1, ...S.log.map((x) => x.s));
+  const w = 800 / Math.max(n, 10);
+  const bars = S.log
+    .map(
+      (x, i) =>
+        `<rect x="${40 + i * w}" y="${150 - (x.s / max) * 130}" width="${w * 0.7}" height="${(x.s / max) * 130}" fill="var(--${
+          !x.ok ? 'err' : x.s > avg * 1.5 ? 'acc' : 'mut'
+        })"><title>#${i + 1}: ${x.s.toFixed(1)}s</title></rect>`
+    )
+    .join('');
+
+  const miss = S.log
+    .map((x, i) =>
+      x.ok
+        ? ''
+        : `<details class="rev-item"><summary class="cursor-pointer font-bold text-sm">#${i + 1} · ${x.s.toFixed(
+            1
+          )}s · <span style="color:var(--err)">${t('you')}: ${esc(x.v)}</span> · <span style="color:var(--ok)">${t('right')}: ${esc(
+            x.q.ans
+          )}</span></summary><div class="mt-3">${body(x.q)}<div class="overflow-x-auto"><table class="trace-tbl text-xs"><tr>${x.q.h
+            .map((h) => `<th>${esc(h)}</th>`)
+            .join('')}</tr>${x.q.r
+            .map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`)
+            .join('')}</table></div></div></details>`
+    )
+    .join('');
+
+  const missedIds = [...new Set(S.log.filter((x) => !x.ok).map((x) => x.q.id))];
+
+  $('#app').innerHTML = `
+    <div class="card p-6">
+      <div class="flex flex-wrap gap-8 mb-4">
+        <div><span class="text-xs block" style="color: var(--mut);">QPM</span><b class="text-4xl" style="color: var(--acc);">${qpm}</b></div>
+        <div><span class="text-xs block" style="color: var(--mut);">${t('acc')}</span><b class="text-4xl" style="color: var(--acc);">${acc.toFixed(0)}%</b></div>
+        <div><span class="text-xs block" style="color: var(--mut);">${t('avg')}</span><b class="text-4xl" style="color: var(--acc);">${avg.toFixed(1)}s</b></div>
+        <div><span class="text-xs block" style="color: var(--mut);">${t('bs')}</span><b class="text-4xl" style="color: var(--acc);">${S.bs}</b></div>
+      </div>
+      <p class="text-sm mb-3" style="color: var(--mut);">${good}/${n} · ${t('best')}: <strong style="color: var(--fg);">${bestText()}</strong></p>
+      <svg viewBox="0 0 850 170" class="w-full h-auto" role="img" aria-label="${t('chart')}">
+        <text x="0" y="24" fill="var(--mut)" font-size="12">${max.toFixed(0)}s</text>
+        <path d="M38 150H845" stroke="var(--mut)" stroke-width="1.5"/>
+        ${bars}
+      </svg>
+      <p class="text-xs mt-2 mb-4" style="color: var(--mut);">${t('chart')}</p>
+      <div class="flex flex-wrap gap-3">
+        <button type="button" class="px-4 py-2 rounded-lg font-bold cursor-pointer" style="background: var(--acc); color: var(--bg);" data-go="reset">
+          ↻ ${t('again')} (Enter)
+        </button>
+        <button type="button" class="px-4 py-2 rounded-lg font-bold cursor-pointer" style="background: var(--bg); color: var(--fg); border: 1px solid var(--mut);" data-go="share">
+          📋 ${t('shareBtn')}
+        </button>
+        ${
+          missedIds.length
+            ? `<button type="button" class="px-4 py-2 rounded-lg font-bold cursor-pointer" style="background: var(--bg); color: var(--acc); border: 1px solid var(--acc);" data-go="drill" data-ids="${missedIds.join(
+                ','
+              )}">🎯 ${t('drillBtn')} (${missedIds.length})</button>`
+            : ''
+        }
+      </div>
+    </div>
+    <h2 class="text-lg font-bold mt-6 mb-2">${t('review')}</h2>
+    ${miss || `<p class="text-sm" style="color: var(--mut);">${t('none')}</p>`}`;
+}
+
+function copyShare(btn) {
+  if (!S?.shareText) return;
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = S.shareText;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.textContent = '✓ ' + t('copied');
+    setTimeout(() => {
+      if (btn.isConnected) btn.textContent = '📋 ' + t('shareBtn');
+    }, 1600);
+  } catch {
+    /* Clipboard unavailable */
+  }
+}
+
+/* ---------- Navigation & Modals ---------- */
+function nav() {
+  const g = (k, a) =>
+    '<div class="flex flex-wrap items-center">' +
+    a
+      .map(
+        ([v, l]) =>
+          `<button type="button" data-k="${k}" data-v="${v}" class="nav-btn ${C[k] == v ? 'on' : ''}">${l}</button>`
+      )
+      .join('') +
+    '</div>';
+
+  $('#nav').innerHTML =
+    g('mode', ['time', 'sprint', 'survival'].map((v) => [v, t(v)])) +
+    g(
+      'n',
+      { time: [60, 180, 300], sprint: [10, 25, 50], survival: [1, 3] }[C.mode].map((v) => [
+        v,
+        C.mode === 'survival' ? v + ' ♥' : v
+      ])
+    ) +
+    g('topic', ['all', 'flow', 'loop', 'str', 'py', 'num', 'logic', 'info', 'graph'].map((v) => [v, t(v)])) +
+    g('input', [['choice', t('choice')], ['type', t('type')]]) +
+    g('lang', [['az', 'AZ'], ['en', 'EN']]) +
+    g('theme', [['serika', 'Serika Dark'], ['matrix', 'Matrix'], ['paper', 'Light Paper']]);
+
+  $('#soundBtn').textContent = C.sound ? '🔊' : '🔇';
+  $('#statsBtn').textContent = '📊 ' + t('statsBtn');
+  $('#statusBadge').textContent = S?.drillIds ? t('drillBadge') : 'DİM · İNFORMATİKA';
+  document.body.dataset.t = C.theme;
+  document.documentElement.lang = C.lang;
+}
+
+function closeModal() {
+  $('#modal').innerHTML = '';
+}
+
+function openStats() {
+  const cats = ['flow', 'loop', 'str', 'py', 'num', 'logic', 'info', 'graph'];
+  const rows = cats
+    .map((c) => {
+      const d = stats.topics[c] || { n: 0, ok: 0, sec: 0 };
+      const acc = d.n ? Math.round((d.ok / d.n) * 100) + '%' : '—';
+      const avg = d.n ? (d.sec / d.n).toFixed(1) + 's' : '—';
+      return `<tr><td>${t(c)}</td><td>${d.ok}/${d.n}</td><td style="color: var(--acc); font-weight: 700;">${acc}</td><td>${avg}</td></tr>`;
+    })
+    .join('');
+
+  $('#modal').innerHTML = `
+    <div class="modal-backdrop" data-close="1">
+      <div class="modal-box" role="dialog" aria-modal="true">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="m-0 text-lg font-bold" style="color: var(--acc);">${t('statsTitle')}</h3>
+          <button type="button" class="nav-btn" data-close="1">✕</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="trace-tbl text-sm">
+            <tr><th>${t('topicCol')}</th><th>${t('solvedCol')}</th><th>${t('acc')}</th><th>${t('avg')}</th></tr>
+            ${rows}
+          </table>
+        </div>
+        <div class="flex justify-between gap-2 mt-4">
+          <button type="button" class="nav-btn text-xs" style="color: var(--err);" data-reset-stats="1">${t('resetStats')}</button>
+          <button type="button" class="px-3 py-1.5 rounded font-bold text-xs cursor-pointer" style="background: var(--acc); color: var(--bg);" data-close="1">${t('close')}</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function openHelp() {
+  const items = t('cheatBody')
+    .map(
+      ([title, desc]) =>
+        `<div class="p-3 rounded-lg mb-2" style="background: var(--bg);"><div class="text-xs font-bold mb-1" style="color: var(--acc);">${esc(
+          title
+        )}</div><div class="text-xs leading-relaxed">${esc(desc)}</div></div>`
+    )
+    .join('');
+
+  $('#modal').innerHTML = `
+    <div class="modal-backdrop" data-close="1">
+      <div class="modal-box" role="dialog" aria-modal="true">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="m-0 text-lg font-bold" style="color: var(--acc);">${t('cheatTitle')}</h3>
+          <button type="button" class="nav-btn" data-close="1">✕</button>
+        </div>
+        ${items}
+        <div class="flex justify-end mt-3">
+          <button type="button" class="px-3 py-1.5 rounded font-bold text-xs cursor-pointer" style="background: var(--acc); color: var(--bg);" data-close="1">${t('close')}</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ---------- Event Listeners ---------- */
+document.addEventListener('click', (e) => {
+  if (e.target.dataset.close) return closeModal();
+  if (e.target.dataset.resetStats) {
+    stats = { best: {}, hist: [], streak: 0, topics: {} };
+    save('dimS_v1', stats);
+    closeModal();
+    return reset();
+  }
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.id === 'soundBtn') {
+    C.sound = !C.sound;
+    save('dimC_v1', C);
+    return nav();
+  }
+  if (b.id === 'statsBtn') return openStats();
+  if (b.id === 'helpBtn') return openHelp();
+
+  const d = b.dataset;
+  b.blur();
+  if (d.k) {
+    C[d.k] = d.k === 'n' ? +d.v : d.v;
+    if (d.k === 'mode') C.n = { time: 60, sprint: 10, survival: 3 }[d.v];
+    save('dimC_v1', C);
+    if (d.k === 'theme') nav();
+    else reset();
+  } else if (d.go === 'start') {
+    start();
+  } else if (d.go === 'reset') {
+    reset();
+  } else if (d.go === 'share') {
+    copyShare(b);
+  } else if (d.go === 'drill') {
+    reset(d.ids.split(',').map(Number));
+  } else if (d.opt !== undefined) {
+    answer(S.q.opts[d.opt]);
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  const armed = tab;
+  tab = false;
+  if ($('#modal').innerHTML) {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeModal();
+    }
+    return;
+  }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    return reset();
+  }
+  if (e.key === 'Tab' && !e.shiftKey) {
+    e.preventDefault();
+    tab = true;
+    return;
+  }
+  if (armed && e.key === 'Enter') {
+    e.preventDefault();
+    return reset();
+  }
+  if (e.repeat) return;
+  if (e.target.id === 'in') {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      answer(e.target.value);
+    }
+    return;
+  }
+  if (e.target.closest('button,summary')) return;
+  if (S.done) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      reset();
+    }
+    return;
+  }
+  if (!S.on) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      start();
+    }
+    return;
+  }
+  if (C.input === 'choice') {
+    const k = e.key.toLowerCase();
+    let i = '12345'.indexOf(k);
+    if (i < 0) i = 'abcde'.indexOf(k);
+    if (k.length === 1 && i >= 0) answer(S.q.opts[i]);
+  }
+});
+
+reset();
+</script>
+</body>
+</html>
