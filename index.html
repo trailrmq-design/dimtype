@@ -3,40 +3,72 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>dimtype — DİM İnformatika speedrun</title>
-<meta name="description" content="DİM Blok İmtahanı (İnformatika) üçün Monkeytype üslubunda sürətli alqoritm, blok-sxem, Python və say sistemləri məşq platforması.">
-<meta property="og:title" content="dimtype — DİM İnformatika Speedrun">
-<meta property="og:description" content="Blok-sxem, Python izləmə, say sistemləri, məntiq, kodlaşdırma və qraflar üzrə limitsiz DİM tipli sualları vaxta qarşı həll et.">
+<title>dimtype v3 — DİM İnformatika speedrun</title>
+<meta name="description" content="DİM Blok İmtahanı (İnformatika) üçün Monkeytype üslubunda sürətli alqoritm, blok-sxem, Python, verilənlər bazası və say sistemləri məşq platforması.">
+<meta property="og:title" content="dimtype v3 — DİM İnformatika Speedrun">
+<meta property="og:description" content="DİM 30 sınaq rejimi, Məşq izahları, Günün Sınağı, 9 prosedur mövzu və 700 ballıq DİM simulyatoru.">
 <meta property="og:type" content="website">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23323437'/%3E%3Ctext x='32' y='42' font-family='monospace' font-size='28' font-weight='bold' fill='%23e2b714' text-anchor='middle'%3E%3E_%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* Theme design tokens adapted for Serika Dark, Matrix, and Light Paper */
+/* 5 Theme Design Tokens: Serika Dark, Nord, Matrix, Obsidian Mono, and Light Paper */
 :root {
   --bg: #323437;
   --panel: #2c2e31;
   --acc: #e2b714;
+  --acc2: #f59e0b;
   --fg: #d1d0c5;
   --mut: #646669;
+  --line: rgba(100, 102, 105, 0.28);
   --err: #ca4754;
   --ok: #7fb96a;
+  color-scheme: dark;
+}
+body[data-t="nord"] {
+  --bg: #2e3440;
+  --panel: #242933;
+  --acc: #88c0d0;
+  --acc2: #81a1c1;
+  --fg: #eceff4;
+  --mut: #7b88a1;
+  --line: rgba(123, 136, 161, 0.25);
+  --err: #bf616a;
+  --ok: #a3be8c;
   color-scheme: dark;
 }
 body[data-t="matrix"] {
   --bg: #050a05;
   --panel: #0c150c;
   --acc: #35ff6a;
+  --acc2: #00b84d;
   --fg: #c4f5cd;
   --mut: #4f7c58;
+  --line: rgba(79, 124, 88, 0.3);
+  --err: #ff5566;
+  --ok: #35ff6a;
+  color-scheme: dark;
+}
+body[data-t="obsidian"] {
+  --bg: #09090b;
+  --panel: #121216;
+  --acc: #e4e4e7;
+  --acc2: #a1a1aa;
+  --fg: #f4f4f5;
+  --mut: #71717a;
+  --line: rgba(161, 161, 170, 0.22);
+  --err: #f43f5e;
+  --ok: #34d399;
   color-scheme: dark;
 }
 body[data-t="paper"] {
   --bg: #eeeeec;
   --panel: #ffffff;
   --acc: #8a6800;
+  --acc2: #c28800;
   --fg: #2c2e31;
   --mut: #74767a;
+  --line: rgba(116, 118, 122, 0.22);
   --err: #b52d3b;
   --ok: #2f7a34;
   color-scheme: light;
@@ -48,18 +80,56 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 .panel {
   background: var(--panel);
-  border-radius: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
 }
 .card {
   background: var(--panel);
-  border-radius: 10px;
-  border: 2px solid transparent;
+  border-radius: 14px;
+  border: 2px solid var(--line);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 12px 34px -16px rgba(0, 0, 0, 0.42);
+}
+/* Smooth rolling gradient accent bar */
+.rolling-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3.5px;
+  background: linear-gradient(90deg, var(--acc), var(--acc2), var(--ok), var(--acc));
+  background-size: 250% 100%;
+  animation: rollGrad 4s linear infinite;
+}
+@keyframes rollGrad {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 250% 50%; }
+}
+.progress-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3.5px;
+  background: var(--line);
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--acc), var(--acc2), var(--acc));
+  background-size: 200% 100%;
+  animation: rollGrad 3s linear infinite;
+  width: 100%;
+  transition: width 0.12s linear;
 }
 .nav-btn {
   font-family: inherit;
@@ -67,82 +137,171 @@ body {
   border: 0;
   color: var(--mut);
   cursor: pointer;
-  padding: 6px 10px;
-  border-radius: 6px;
+  padding: 5px 9px;
+  border-radius: 7px;
+  font-size: 12px;
+  line-height: 1.3;
   transition: color 0.15s ease, background-color 0.15s ease;
 }
 .nav-btn:hover {
   color: var(--fg);
+  background: color-mix(in srgb, var(--fg) 7%, transparent);
 }
 .nav-btn.on {
   color: var(--acc);
+  background: color-mix(in srgb, var(--acc) 14%, transparent);
+  font-weight: 700;
+}
+.nav-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--line);
+  margin: 0 2px;
+}
+.topic-pill {
+  font-family: inherit;
+  background: var(--bg);
+  border: 1px solid transparent;
+  color: var(--mut);
+  cursor: pointer;
+  padding: 5px 9px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  transition: all 0.15s ease;
+}
+.topic-pill:hover {
+  color: var(--fg);
+  border-color: var(--line);
+}
+.topic-pill.on {
+  color: var(--bg);
+  background: var(--acc);
   font-weight: 700;
 }
 .opt-btn {
   font-family: inherit;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   text-align: left;
   background: var(--bg);
   color: var(--fg);
-  padding: 10px 14px;
-  border-radius: 8px;
-  border: 1px solid transparent;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
   cursor: pointer;
   overflow-wrap: anywhere;
   transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
 .opt-btn:hover {
-  border-color: var(--mut);
+  border-color: var(--acc);
+  transform: translateY(-1px);
 }
-.opt-btn b {
+.opt-btn:active {
+  transform: translateY(0);
+}
+.key-cap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--panel);
   color: var(--acc);
-  margin-right: 12px;
+  border: 1px solid var(--line);
 }
 .opt-btn.good {
   background: var(--ok);
+  border-color: var(--ok);
   color: var(--bg);
+  font-weight: 700;
 }
 .opt-btn.bad {
   background: var(--err);
+  border-color: var(--err);
   color: #ffffff;
 }
-.opt-btn.good b,
-.opt-btn.bad b {
+.opt-btn.good .key-cap,
+.opt-btn.bad .key-cap {
+  background: rgba(0, 0, 0, 0.2);
+  border-color: transparent;
   color: inherit;
 }
 button:focus-visible,
 input:focus-visible,
+textarea:focus-visible,
 summary:focus-visible {
   outline: 2px solid var(--acc);
   outline-offset: 2px;
 }
-pre.code-box {
+.code-wrap {
   background: var(--bg);
-  padding: 14px;
-  border-radius: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--mut);
+}
+.code-grid {
+  display: flex;
   overflow-x: auto;
+  padding: 12px 0;
+  line-height: 1.65;
+  font-size: 14px;
+}
+.code-lines {
+  user-select: none;
+  text-align: right;
+  padding: 0 12px 0 14px;
+  color: var(--mut);
+  opacity: 0.65;
+  border-right: 1px solid var(--line);
+}
+pre.code-box {
   margin: 0;
+  padding: 0 16px;
   font-family: inherit;
-  line-height: 1.6;
+  line-height: 1.65;
+  flex: 1;
 }
-.k {
-  color: var(--acc);
+.plain-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 16px 18px;
+  border-radius: 10px;
+  font-size: 14.5px;
+  line-height: 1.65;
+  white-space: pre-wrap;
 }
-.s {
-  color: var(--ok);
-}
-.n {
-  color: var(--err);
+.k { color: var(--acc); }
+.s { color: var(--ok); }
+.n { color: var(--err); }
+.diagram-stage {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
 }
 svg.flowchart {
   display: block;
   max-width: 100%;
   height: auto;
-  margin: 12px auto 4px;
+  margin: 4px auto;
 }
 .flowchart * {
   stroke: var(--mut);
   stroke-width: 1.6;
-  fill: var(--bg);
+  fill: var(--panel);
 }
 .flowchart path {
   fill: none;
@@ -164,16 +323,30 @@ input.ans-input {
   width: 100%;
   margin-top: 14px;
   font-family: inherit;
-  font-size: 20px;
+  font-size: 19px;
   background: var(--bg);
   color: var(--fg);
-  border: 2px solid transparent;
-  border-radius: 8px;
-  padding: 12px 14px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 16px;
+  transition: border-color 0.15s ease;
 }
 input.ans-input:focus {
   border-color: var(--acc);
   outline: none;
+}
+textarea.scratch-box {
+  width: 100%;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  background: var(--bg);
+  color: var(--fg);
+  border: 1.5px dashed var(--acc);
+  border-radius: 10px;
+  padding: 10px 12px;
+  resize: vertical;
+  min-height: 78px;
 }
 .ok {
   border-color: var(--ok);
@@ -184,51 +357,76 @@ input.ans-input:focus {
   animation: shakeErr 0.35s ease;
 }
 @keyframes flashOk {
-  0% { background: color-mix(in srgb, var(--ok) 25%, var(--panel)); }
+  0% { background: color-mix(in srgb, var(--ok) 22%, var(--panel)); }
   100% { background: var(--panel); }
 }
 @keyframes shakeErr {
-  25% { transform: translateX(-8px); }
-  75% { transform: translateX(8px); }
+  25% { transform: translateX(-7px); }
+  75% { transform: translateX(7px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ok, .no { animation: none; }
+  .ok, .no, .progress-fill, .rolling-bar { animation: none; transition: none; }
 }
 details.rev-item {
   background: var(--panel);
-  border-radius: 8px;
-  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 16px;
   margin: 10px 0;
+}
+details.rev-item[open] summary {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
 }
 table.trace-tbl {
   border-collapse: collapse;
-  margin-top: 10px;
+  margin-top: 8px;
   width: max-content;
   min-width: 100%;
 }
 table.trace-tbl td,
 table.trace-tbl th {
-  padding: 5px 12px;
+  padding: 6px 11px;
   text-align: left;
-  border-bottom: 1px solid var(--mut);
+  border-bottom: 1px solid var(--line);
+}
+table.trace-tbl th {
+  color: var(--mut);
+  font-weight: 600;
+}
+table.db-tbl {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+table.db-tbl th {
+  background: var(--panel);
+  color: var(--acc);
+  padding: 7px 10px;
+  text-align: left;
+  border-bottom: 1.5px solid var(--line);
+}
+table.db-tbl td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
 }
 svg.graph-svg {
   display: block;
   max-width: 100%;
   height: auto;
-  margin: 12px auto 4px;
+  margin: 6px auto;
 }
 svg.graph-svg line {
   stroke: var(--mut);
   stroke-width: 1.8;
 }
 svg.graph-svg circle {
-  fill: var(--bg);
+  fill: var(--panel);
   stroke: var(--acc);
   stroke-width: 2;
 }
 svg.graph-svg circle.via {
-  fill: color-mix(in srgb, var(--acc) 22%, var(--bg));
+  fill: color-mix(in srgb, var(--acc) 24%, var(--panel));
   stroke-width: 2.6;
 }
 svg.graph-svg text {
@@ -237,13 +435,19 @@ svg.graph-svg text {
   font-weight: 700;
   text-anchor: middle;
 }
+svg.graph-svg text.wt {
+  fill: var(--acc);
+  font-size: 11.5px;
+  font-weight: 700;
+}
 svg.graph-svg marker path {
   fill: var(--mut);
 }
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.68);
+  background: rgba(0, 0, 0, 0.74);
+  backdrop-filter: blur(3px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -253,46 +457,78 @@ svg.graph-svg marker path {
 .modal-box {
   background: var(--panel);
   color: var(--fg);
-  border: 1px solid var(--mut);
-  border-radius: 12px;
-  max-width: 620px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  max-width: 670px;
   width: 100%;
   max-height: 85vh;
   overflow-y: auto;
-  padding: 20px;
+  padding: 22px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+.stat-tile {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
 }
 </style>
 </head>
 <body>
-<main class="max-w-4xl mx-auto px-4 py-6">
-  <header class="flex items-center justify-between gap-2 mb-4">
+<main class="max-w-4xl w-full mx-auto px-4 py-5 flex-1 flex flex-col">
+  <header class="flex items-center justify-between gap-3 mb-4">
     <div class="flex items-center gap-3">
-      <h1 class="m-0 text-3xl font-bold tracking-tight" style="color: var(--acc);">dimtype</h1>
-      <span id="statusBadge" class="hidden sm:inline-block text-xs px-2.5 py-1 rounded-md panel" style="color: var(--mut);">DİM · İNFORMATİKA</span>
+      <button type="button" id="brandBtn" class="flex items-center gap-2.5 bg-transparent border-0 p-0 cursor-pointer text-left" title="Ana səhifə / Reset">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg font-bold text-sm" style="background: var(--panel); color: var(--acc); border: 1px solid var(--line);">&gt;_</span>
+        <span class="text-2xl sm:text-3xl font-bold tracking-tight" style="color: var(--acc);">dimtype</span>
+        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded" style="background: color-mix(in srgb, var(--acc) 16%, var(--panel)); color: var(--acc);">v3</span>
+      </button>
+      <span id="statusBadge" class="hidden md:inline-block text-[11px] font-semibold tracking-wider px-2.5 py-1 rounded-md panel" style="color: var(--mut);">DİM · BLOK İNFORMATİKA</span>
     </div>
     <div class="flex items-center gap-1.5">
-      <button type="button" id="soundBtn" class="nav-btn panel text-xs" title="Səs / Sound"></button>
-      <button type="button" id="statsBtn" class="nav-btn panel text-xs"></button>
-      <button type="button" id="helpBtn" class="nav-btn panel text-xs font-bold" style="color: var(--acc);">? DİM</button>
+      <button type="button" id="dailyBtn" class="nav-btn panel font-bold" style="color: var(--acc);"></button>
+      <button type="button" id="soundBtn" class="nav-btn panel" title="Səs / Sound"></button>
+      <button type="button" id="statsBtn" class="nav-btn panel"></button>
+      <button type="button" id="helpBtn" class="nav-btn panel font-bold" style="color: var(--acc);">? DİM</button>
     </div>
   </header>
 
-  <nav id="nav" class="panel p-2.5 flex flex-wrap gap-x-4 gap-y-2 text-sm" aria-label="Speedrun settings"></nav>
+  <nav id="nav" class="panel p-3 flex flex-col gap-2.5" aria-label="Speedrun settings"></nav>
 
-  <section id="app" class="mt-6"></section>
+  <section id="app" class="mt-5 flex-1 flex flex-col justify-center"></section>
 
-  <p id="hint" class="text-center text-xs mt-4" style="color: var(--mut);"></p>
+  <footer class="mt-6 pt-3 text-center text-xs" style="color: var(--mut);">
+    <p id="hint" class="m-0"></p>
+  </footer>
 </main>
 <div id="modal"></div>
 
 <script>
-/* DOM and procedural helpers */
+/* DOM & Seeded/Random RNG Helpers */
 const $ = (s) => document.querySelector(s);
-const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+let randFn = Math.random;
+const setSeed = (seedStr) => {
+  if (!seedStr) {
+    randFn = Math.random;
+    return;
+  }
+  let h = 1779033703 ^ seedStr.length;
+  for (let i = 0; i < seedStr.length; i++) {
+    h = Math.imul(h ^ seedStr.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  randFn = () => {
+    h = Math.imul(h ^ (h >>> 16), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return ((h ^= h >>> 16) >>> 0) / 4294967296;
+  };
+};
+const R = (a, b) => a + Math.floor(randFn() * (b - a + 1));
 const P = (a) => a[R(0, a.length - 1)];
+const shuf = (a) => [...a].sort(() => randFn() - 0.5);
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 
-/* Safe localStorage persistence with try/catch fallback */
+/* Safe localStorage persistence */
 const load = (k, d) => {
   try {
     const raw = localStorage.getItem(k);
@@ -305,11 +541,11 @@ const save = (k, v) => {
   try {
     localStorage.setItem(k, JSON.stringify(v));
   } catch {
-    /* Storage quota or sandboxed iframe ignored */
+    /* Ignored in restricted sandboxes */
   }
 };
 
-let C = load('dimC_v1', {
+let C = load('dimC_v3', {
   mode: 'time',
   n: 60,
   topic: 'all',
@@ -319,14 +555,17 @@ let C = load('dimC_v1', {
   sound: true
 });
 
-let stats = load('dimS_v1', {
+let stats = load('dimS_v3', {
   best: {},
   hist: [],
   streak: 0,
-  topics: {}
+  topics: {},
+  daily: {}
 });
 
-/* Localization dictionary for Azerbaijani (DİM terminology) and English */
+const todayKey = () => new Date().toISOString().slice(0, 10);
+
+/* Bilingual dictionary: Azerbaijani (DİM Terminology) & English */
 const L = {
   az: {
     solve: 'Sualı cavablandırın:',
@@ -336,20 +575,26 @@ const L = {
     times: 'Mənimsətmə bloku (S) neçə dəfə icra olunacaq?',
     time: 'Vaxt',
     sprint: 'Sprint',
+    dim30: 'DİM 30',
+    practice: 'Məşq',
     survival: 'Sağ qalma',
+    dailyBtn: 'Günün Sınağı',
+    dailyBadge: 'GÜNÜN SINAĞI (10)',
     all: 'Hamısı',
-    py: 'Python izləmə',
     flow: 'Blok-sxem',
-    loop: 'Dövr və massiv',
-    str: 'Sətir və siyahı',
+    loop: 'Dövr/Massiv',
+    str: 'Sətir/Siyahı',
+    py: 'Python',
     num: 'Say sistemi',
     logic: 'Məntiq',
     info: 'Kodlaşdırma',
+    db: 'Baza (VB)',
     graph: 'Qraflar',
-    choice: 'variantlar',
-    type: 'yazmaq',
-    start: 'Başlamaq üçün Enter və ya boşluq düyməsini basın',
-    hint: '1–5 və ya A–E cavab · Enter təsdiq · Esc və ya Tab+Enter yenidən',
+    choice: 'Variantlar',
+    type: 'Yazmaq',
+    start: 'Başlamaq üçün Enter və ya Boşluq düyməsini basın',
+    subStart: 'DİM Blok imtahanı tipli alqoritm, Python, say sistemləri, VB və qraf suallarını vaxta qarşı sürətlə həll edin.',
+    hint: '1–5 / A–E cavab · Q qaralama · Enter təsdiq · Esc yenidən',
     begin: 'Başlanğıc',
     end: 'Son',
     yes: 'Hə',
@@ -359,6 +604,8 @@ const L = {
     acc: 'Dəqiqlik',
     avg: 'Orta vaxt / sual',
     bs: 'Ən yaxşı seriya',
+    dimScore: 'DİM Bal (700)',
+    newBest: 'YENİ REKORD 🏆',
     review: 'Səhvlərin təhlili',
     none: 'Səhv yoxdur — əla nəticə!',
     you: 'Sizin cavab',
@@ -374,21 +621,28 @@ const L = {
     close: 'Bağla',
     best: 'Rekord',
     lives: 'Can',
-    chart: 'Hər suala sərf olunan vaxt (san). Qırmızı: səhv, sarı: yavaş',
-    total: 'Ümumi ən uzun seriya',
+    chart: 'Hər suala sərf olunan vaxt (san). Qırmızı: səhv, sarı: yavaş, kəsik xətt: orta vaxt',
+    total: 'Ümumi seriya',
     runs: 'Qaçışlar',
-    ph: 'Cavabı yazın və Enter basın',
+    ph: 'Cavabı yazın və Enter basın...',
     startBtn: 'Başla',
     shareBtn: 'Nəticəni kopyala',
     copied: 'Kopyalandı!',
-    cheatTitle: 'DİM Blok İmtahanı — Qısa Qaydalar',
+    codeLabel: 'Python 3',
+    scratchLabel: 'Qaralama (Q)',
+    scratchPh: 'Burada dəyişənləri və addımları qeyd edə bilərsiniz (Enter = yeni sətir)...',
+    nextBtn: 'Növbəti sual → (Enter)',
+    traceTitle: 'Addım-addım izah və cədvəl:',
+    dim30OpenBadge: 'DİM #23–30 · Açıq sual',
+    dim30ChoiceBadge: 'DİM #1–22 · Qapalı sual',
+    cheatTitle: 'DİM Blok İmtahanı — Qızıl Qaydalar',
     cheatBody: [
+      ['DİM 30 İmtahan Strukturu', '1–22-ci suallar qapalı (A–E variantları), 23–30-cu suallar isə açıq tiplidir. DİM 30 rejimində bu keçid avtomatik baş verir.'],
       ['İnformasiya vahidləri', '1 Bayt = 8 bit (2³ bit) · 1 KB = 1024 Bayt (2¹⁰ B) · 1 MB = 2¹⁰ KB = 2²⁰ B'],
       ['Kodlaşdırma və Əlifba', 'N = 2ⁱ → 1 simvol = i bit · ASCII: 1 simvol = 1 bayt ("0"=48, "A"=65, "a"=97) · Unicode: 1 simvol = 2 bayt · Rastr: S = W × H × i bit'],
       ['Say sistemləri', '8-lik = 3 bit (triada), 16-lıq = 4 bit (tetrada) · b-lik sistemdə k rəqəmli ədəd sayı: bᵏ − bᵏ⁻¹ · 2ⁿ − 2ᵐ ikilik yazılışında (n − m) sayda "1" var'],
       ['Məntiq ardıcıllığı', '1) Mötərizələr ()  →  2) not (¬)  →  3) and (∧)  →  4) or (∨)'],
-      ['Python operatorları', '// tam bölmə, % qalıq · range(a, b, c) b-ni daxil etmir · s[::-1] tərsinə çevirir · ord("A")=65, chr(65)="A"'],
-      ['Qraflarda yolların sayı', 'Hər təpəyə gələn yolların sayı ona daxil olan oxların başlanğıc təpələrinin cəminə bərabərdir']
+      ['Python & Qraflar', '// tam bölmə, % qalıq · s[::-1] tərsinə çevirir · Qrafda təpəyə gələn yollar ona daxil olan oxların başlanğıclarının cəmidir']
     ]
   },
   en: {
@@ -399,20 +653,26 @@ const L = {
     times: 'How many times will the S assignment block run?',
     time: 'Time',
     sprint: 'Sprint',
+    dim30: 'DİM 30',
+    practice: 'Practice',
     survival: 'Survival',
+    dailyBtn: 'Daily Trial',
+    dailyBadge: 'DAILY TRIAL (10)',
     all: 'All',
-    py: 'Python trace',
     flow: 'Flowcharts',
-    loop: 'Loops & arrays',
-    str: 'Strings & lists',
-    num: 'Number systems',
+    loop: 'Loops/Arrays',
+    str: 'Strings/Lists',
+    py: 'Python',
+    num: 'Number Sys',
     logic: 'Logic',
-    info: 'Info & encoding',
+    info: 'Encoding',
+    db: 'Database',
     graph: 'Graphs',
-    choice: 'choices',
-    type: 'typing',
+    choice: 'Choices',
+    type: 'Typing',
     start: 'Press Enter or Space to start',
-    hint: '1–5 or A–E answer · Enter submit · Esc or Tab+Enter restart',
+    subStart: 'Speedrun procedural DİM Blok Informatics questions covering flowcharts, Python, databases, and graphs.',
+    hint: '1–5 / A–E answer · Q scratchpad · Enter submit · Esc restart',
     begin: 'Start',
     end: 'End',
     yes: 'Yes',
@@ -422,6 +682,8 @@ const L = {
     acc: 'Accuracy',
     avg: 'Avg time / question',
     bs: 'Best streak',
+    dimScore: 'DİM Score (700)',
+    newBest: 'NEW RECORD 🏆',
     review: 'Mistake review',
     none: 'No mistakes — great job!',
     you: 'Your answer',
@@ -437,21 +699,28 @@ const L = {
     close: 'Close',
     best: 'Personal best',
     lives: 'Lives',
-    chart: 'Seconds per question. Red: missed, yellow: slow',
+    chart: 'Seconds per question. Red: missed, yellow: slow, dashed line: average',
     total: 'All-time streak',
     runs: 'Runs',
-    ph: 'Type the answer and press Enter',
+    ph: 'Type the answer and press Enter...',
     startBtn: 'Start',
     shareBtn: 'Copy result',
     copied: 'Copied!',
-    cheatTitle: 'DİM Exam — Quick Formulas',
+    codeLabel: 'Python 3',
+    scratchLabel: 'Scratchpad (Q)',
+    scratchPh: 'Jot down trace variables and intermediate values here (Enter = newline)...',
+    nextBtn: 'Next question → (Enter)',
+    traceTitle: 'Step-by-step trace table:',
+    dim30OpenBadge: 'DİM #23–30 · Open-ended',
+    dim30ChoiceBadge: 'DİM #1–22 · Multiple Choice',
+    cheatTitle: 'DİM Exam — Golden Formulas',
     cheatBody: [
+      ['DİM 30 Exam Format', 'Questions #1–22 are multiple choice (A–E), while #23–30 automatically switch to open-ended typed responses.'],
       ['Information Units', '1 Byte = 8 bits (2³) · 1 KB = 1024 Bytes (2¹⁰ B) · 1 MB = 2¹⁰ KB = 2²⁰ B'],
       ['Encoding & Alphabet', 'N = 2ⁱ → 1 char = i bits · ASCII: 1 char = 1 byte ("0"=48, "A"=65, "a"=97) · Unicode: 1 char = 2 bytes · Raster: S = W × H × i bits'],
       ['Number Systems', 'Octal = 3 bits, Hex = 4 bits · k-digit numbers in base b: bᵏ − bᵏ⁻¹ · Binary 2ⁿ − 2ᵐ has (n − m) ones'],
       ['Boolean Precedence', '1) Parentheses ()  →  2) not (¬)  →  3) and (∧)  →  4) or (∨)'],
-      ['Python Operators', '// integer division, % remainder · range(a, b, c) excludes b · s[::-1] reverses · ord("A")=65, chr(65)="A"'],
-      ['DAG Path Counting', 'Paths to vertex V equal the sum of paths of all vertices with directed edges pointing into V']
+      ['Python & Graphs', '// integer division, % remainder · s[::-1] reverses · Paths to a DAG vertex equal the sum of incoming vertices']
     ]
   }
 };
@@ -468,7 +737,7 @@ const box = (x, y, s, k = 'r', w = 136) => {
       ? `<polygon points="${x - h + 12},${y - 18} ${x + h},${y - 18} ${x + h - 12},${y + 18} ${x - h},${y + 18}"/>`
       : k === 'd'
       ? `<polygon points="${x},${y - 30} ${x + 74},${y} ${x},${y + 30} ${x - 74},${y}"/>`
-      : `<rect x="${x - h}" y="${y - 18}" width="${w}" height="36"/>`;
+      : `<rect x="${x - h}" y="${y - 18}" width="${w}" height="36" rx="4"/>`;
   return shape + txt(x, y, s);
 };
 const ln = (d, a = 1) => `<path d="${d}" ${a ? 'marker-end="url(#a)"' : ''}/>`;
@@ -564,7 +833,7 @@ function walk(a, n, d, c, style, u) {
   return { s, r, cnt };
 }
 
-/* ---------- 16 Strict 1-to-1 Procedural Generators ---------- */
+/* ---------- 9 Procedural DİM Topic Generators ---------- */
 const G = [
   /* 0: flow — filtered loop accumulator/counter */
   () => {
@@ -572,7 +841,7 @@ const G = [
     const c = conds('i', 3, R(3, 7))[R(0, 6)];
     const u = P(UPD);
     const x = walk(a, n, d, c, 'filter', u);
-    const ask = Math.random() < 0.3;
+    const ask = randFn() < 0.3;
     const hits = x.r.filter((v) => v[1] !== 'False').length;
     return mk(
       'flow',
@@ -634,7 +903,7 @@ const G = [
 
   /* 2: flow — stop at threshold loop */
   () => {
-    const u = P(UPD.slice(0, 4)), T = R(20, 60), a = R(1, 3), d = R(1, 3), askI = Math.random() < 0.5;
+    const u = P(UPD.slice(0, 4)), T = R(20, 60), a = R(1, 3), d = R(1, 3), askI = randFn() < 0.5;
     let s = 0, i = a;
     const r = [];
     while (s < T) {
@@ -659,14 +928,14 @@ const G = [
     const a = R(3, 20), b = R(3, 20);
     const c1 = P([['a > b', a > b], ['a < b', a < b], ['a + b > 20', a + b > 20]]);
     const c2 = P([['a mod 2 = 0', a % 2 === 0], ['a mod 3 = 0', a % 3 === 0], ['b mod 2 ≠ 0', b % 2 !== 0]]);
-    const o = [
+    const o = shuf([
       ['a − b', a - b],
       ['a + b', a + b],
       ['b * 2', b * 2],
       ['a * b', a * b],
       ['b − a', b - a],
       ['a*2 + b', a * 2 + b]
-    ].sort(() => Math.random() - 0.5);
+    ]);
     const x = c1[1] ? (c2[1] ? o[0][1] : o[1][1]) : o[2][1];
     const y = x + a;
     return mk(
@@ -710,7 +979,7 @@ const G = [
     );
   },
 
-  /* flow — Euclidean subtraction GCD (a != b loop) */
+  /* 4: flow — Euclidean subtraction GCD */
   () => {
     let a0 = R(12, 48), b0 = R(12, 48);
     if (a0 === b0) b0 += 6;
@@ -760,7 +1029,7 @@ const G = [
     );
   },
 
-  /* flow — piecewise mathematical function y = f(x) */
+  /* 5: flow — piecewise mathematical function y = f(x) */
   () => {
     const t1 = R(-3, 2), t2 = t1 + R(4, 7), x = R(t1 - 4, t2 + 4);
     const c1 = R(1, 6), c2 = R(2, 8), c3 = R(1, 5);
@@ -806,14 +1075,14 @@ const G = [
     );
   },
 
-  /* 4: loop — for / while with filter, continue, or break */
+  /* 6: loop — for / while with filter, continue, or break */
   () => {
     const style = P(['filter', 'continue', 'break']);
     const a = R(1, 3), n = a + R(6, 10), k = R(3, 4);
     const all = conds('i', k, R(5, 8));
     const c = all[style === 'break' ? P([3, 5]) : R(1, 6)];
     const u = P(UPD.slice(0, 4));
-    const w = Math.random() < 0.5;
+    const w = randFn() < 0.5;
     const x = walk(a, n, 1, c, style, u);
     const act =
       style === 'filter'
@@ -835,7 +1104,7 @@ const G = [
     );
   },
 
-  /* 5: loop — nested for loops */
+  /* 7: loop — nested for loops */
   () => {
     const n = R(3, 4), m = R(4, 5), shape = R(0, 2);
     const act = P(['break', 'continue', 'none']);
@@ -868,7 +1137,7 @@ const G = [
     );
   },
 
-  /* 6: loop — 1D array/list traversal */
+  /* 8: loop — 1D array/list traversal */
   () => {
     const len = R(5, 7);
     const arr = Array.from({ length: len }, () => R(2, 18));
@@ -923,42 +1192,7 @@ const G = [
     );
   },
 
-  /* loop — while n > 0 digit extraction algorithm */
-  () => {
-    const n0 = R(245, 9876);
-    const mode = R(0, 2);
-    let n = n0, res = 0;
-    const r = [];
-    while (n > 0) {
-      const d = n % 10;
-      if (mode === 0) {
-        if (d % 2 === 0) res += d;
-      } else if (mode === 1) {
-        res = res * 10 + d;
-      } else {
-        if (d > 4) res += 1;
-      }
-      n = Math.floor(n / 10);
-      r.push([d, res, n]);
-    }
-    const D = [...String(n0)].map(Number);
-    const codes = [
-      `n = ${n0}\ns = 0\nwhile n > 0:\n    d = n % 10\n    if d % 2 == 0:\n        s += d\n    n //= 10\nprint(s)`,
-      `n = ${n0}\nr = 0\nwhile n > 0:\n    r = r * 10 + n % 10\n    n //= 10\nprint(r)`,
-      `n = ${n0}\nk = 0\nwhile n > 0:\n    if n % 10 > 4:\n        k += 1\n    n //= 10\nprint(k)`
-    ];
-    return mk(
-      'loop',
-      'print',
-      res,
-      [sum(D), D.length, +[...D].reverse().join(''), res + 2, Math.max(0, res - 1)],
-      ['d = n % 10', 'res', 'n // 10'],
-      r,
-      { code: codes[mode] }
-    );
-  },
-
-  /* 7: str — list mutations */
+  /* 9: str — list mutations */
   () => {
     const l = [R(1, 5), R(1, 9), R(1, 5), R(1, 9)];
     const v = l[0];
@@ -1009,7 +1243,7 @@ const G = [
     );
   },
 
-  /* 8: str — list comprehensions */
+  /* 10: str — list comprehensions */
   () => {
     const a = R(1, 4), n = a + R(5, 7);
     const c = conds('x', 3, R(4, 7))[R(1, 6)];
@@ -1040,11 +1274,22 @@ const G = [
     );
   },
 
-  /* 9: str — string methods & slicing */
+  /* 11: str — string methods & negative indexing */
   () => {
-    const w = ['kod', 'alma', 'data', 'massiv', 'fayl', 'sinaq', 'baza', 'kitab']
-      .sort(() => Math.random() - 0.5)
-      .slice(0, 3);
+    if (randFn() < 0.45) {
+      const word = P(['ALQORITM', 'INFORMATIKA', 'PROQRAM', 'KOMPYUTER', 'ALFABET']);
+      const k = R(2, 4);
+      const m = R(1, 3);
+      const V = [
+        [`s[:${k}] + s[-${m}:]`, word.slice(0, k) + word.slice(-m), [word.slice(0, k) + word.slice(0, m), word.slice(1, k + 1) + word.slice(-m), word.slice(-k) + word.slice(0, m)]],
+        [`s[-1] + s[-${k}] + s[1]`, word.at(-1) + word.at(-k) + word[1], [word[0] + word[k] + word[1], word.at(-1) + word.at(-k - 1) + word[1], word.slice(-k)]],
+        [`s[1:-1:2]`, word.slice(1, -1).split('').filter((_, i) => i % 2 === 0).join(''), [word.split('').filter((_, i) => i % 2 === 0).join(''), word.slice(1).split('').filter((_, i) => i % 2 === 0).join(''), word.slice(1, -1)]],
+        [`s[::-2]`, [...word].reverse().filter((_, i) => i % 2 === 0).join(''), [[...word].reverse().join(''), word.split('').filter((_, i) => i % 2 === 0).join(''), [...word].reverse().slice(1).filter((_, i) => i % 2 === 0).join('')]]
+      ];
+      const [expr, ans, wr] = P(V);
+      return mk('str', 'print', ans, wr, ['s', expr], [[word, ans]], { code: `s = "${word}"\nprint(${expr})` });
+    }
+    const w = shuf(['kod', 'alma', 'data', 'massiv', 'fayl', 'sinaq', 'baza', 'kitab']).slice(0, 3);
     const s = w.join(' '), i = R(0, 2), ch = P(['a', 'a', 'i', 's']);
     const cnt = (x) => s.split(x).length - 1;
     const j = w[i], a = R(1, 2), b = R(6, 9), st = R(2, 3);
@@ -1060,16 +1305,8 @@ const G = [
       [`"-".join(s.split())`, w.join('-'), [w.join(''), s, w.join('-') + '-', [...w].reverse().join('-')]],
       [`"".join(s.split()[::-1])`, [...w].reverse().join(''), [w.join(''), [...w].reverse().join(' '), rev, w[2] + w[0] + w[1]]],
       [`s.replace("a", "o")`, s.replaceAll('a', 'o'), [s.replace('a', 'o'), s.replaceAll('o', 'a'), s, s.replaceAll('a', '')]],
-      [`len(s.replace("${ch}", ""))`, s.length - cnt(ch), [s.length, s.length - 1, s.replace(/ /g, '').length, s.length + cnt(ch)]],
-      [`s.split()[${i}][::-1]`, [...j].reverse().join(''), [j, w[(i + 1) % 3], j.slice(1), j.slice(0, -1)]],
-      [`s[${a}:${b}]`, cut(a, b, 1), [cut(a, b + 1, 1), cut(a - 1, b, 1), cut(a + 1, b, 1), cut(a, b - 1, 1)]],
       [`s[${a}:${b}:${st}]`, cut(a, b, st), [cut(a, b + 1, st), cut(a - 1, b, st), cut(a + 1, b, st), cut(a, b, 1)]],
-      [`s[::-1]`, rev, [s, rev.slice(1), rev.slice(0, -1), [...w].reverse().join(' ')]],
-      [
-        `s.split()[${i}].count("a") * 10 + len(s.split())`,
-        (j.split('a').length - 1) * 10 + 3,
-        [cnt('a') * 10 + 3, j.length * 10 + 3, (j.split('a').length - 1) * 10 + s.length, 3]
-      ]
+      [`s[::-1]`, rev, [s, rev.slice(1), rev.slice(0, -1), [...w].reverse().join(' ')]]
     ];
     const [e, ans, wr] = P(V);
     return mk('str', 'print', ans, wr, ['expr', 'value'], [['s', s], ['s.split()', fm(w)], [e, ans]], {
@@ -1077,22 +1314,7 @@ const G = [
     });
   },
 
-  /* str — negative indices & concatenated slices */
-  () => {
-    const word = P(['ALQORITM', 'INFORMATIKA', 'PROQRAM', 'KOMPYUTER', 'ALFABET']);
-    const k = R(2, 4);
-    const m = R(1, 3);
-    const V = [
-      [`s[:${k}] + s[-${m}:]`, word.slice(0, k) + word.slice(-m), [word.slice(0, k) + word.slice(0, m), word.slice(1, k + 1) + word.slice(-m), word.slice(-k) + word.slice(0, m)]],
-      [`s[-1] + s[-${k}] + s[1]`, word.at(-1) + word.at(-k) + word[1], [word[0] + word[k] + word[1], word.at(-1) + word.at(-k - 1) + word[1], word.slice(-k)]],
-      [`s[1:-1:2]`, word.slice(1, -1).split('').filter((_, i) => i % 2 === 0).join(''), [word.split('').filter((_, i) => i % 2 === 0).join(''), word.slice(1).split('').filter((_, i) => i % 2 === 0).join(''), word.slice(1, -1)]],
-      [`s[::-2]`, [...word].reverse().filter((_, i) => i % 2 === 0).join(''), [[...word].reverse().join(''), word.split('').filter((_, i) => i % 2 === 0).join(''), [...word].reverse().slice(1).filter((_, i) => i % 2 === 0).join('')]]
-    ];
-    const [expr, ans, wr] = P(V);
-    return mk('str', 'print', ans, wr, ['s', expr], [[word, ans]], { code: `s = "${word}"\nprint(${expr})` });
-  },
-
-  /* 10: py — functions and variable scope */
+  /* 12: py — functions & global/local scope */
   () => {
     const a = R(2, 9), b = R(2, 9), c = R(2, 5);
     const V = [
@@ -1121,123 +1343,55 @@ const G = [
         [['L', fm([a, b, b])]]
       ],
       [
-        `def f(L):\n    L = L + [${b}]\n    return len(L)\nL = [${a}]\nprint(f(L) * 10 + len(L))`,
-        21,
-        [22, 11, 12],
-        [['local L', fm([a, b])], ['global L', fm([a])]]
-      ],
-      [
-        `def f(n):\n    for i in range(2, n + 1):\n        if n % i == 0:\n            return i\n    return 0\nprint(f(${a * c}))`,
-        [2, 3, 5, 7].find((p) => (a * c) % p === 0),
-        [a * c, a, c, 0],
-        [['n', a * c]]
-      ],
-      [
         `def f(x):\n    return x + ${b}\ndef g(x):\n    return x * ${c}\nprint(f(g(${a})) - g(f(${a})))`,
         a * c + b - (a + b) * c,
         [(a + b) * c - (a * c + b), 0, b * c - b],
         [['f(g(a))', a * c + b], ['g(f(a))', (a + b) * c]]
-      ],
-      [
-        `def f(x):\n    x = x * 2\n    return x\nx = ${a}\ny = f(x)\nprint(x * 10 + y)`,
-        a * 12,
-        [a * 22, a * 21, a * 11],
-        [['x (global)', a], ['y', 2 * a]]
       ]
     ];
     const [code, ans, wr, r] = P(V);
     return mk('py', 'print', ans, wr, ['name', 'value'], r, { code });
   },
 
-  /* 11: py — sequential variable reassignment & swaps */
+  /* 13: py — variable swaps, recursion f(n), 2D diagonals, ASCII ord/chr, sets & dicts */
   () => {
-    let a = R(2, 9), b = R(2, 9), c = R(2, 9);
-    const r = [['start', a, b, c]];
-    const start = `a, b, c = ${a}, ${b}, ${c}`;
-    const old = a * 100 + b * 10 + c;
-    const lines = [start];
-    const ops = [
-      ['a = a + b', () => (a += b)],
-      ['b = a - c', () => (b = a - c)],
-      ['c = a * 2 - b', () => (c = a * 2 - b)],
-      ['a, b = b, a', () => ([a, b] = [b, a])]
-    ]
-      .sort(() => Math.random() - 0.5)
-      .slice(0, 3);
-    for (const [s, f] of ops) {
-      f();
-      lines.push(s);
-      r.push([s, a, b, c]);
+    const sub = R(0, 3);
+    if (sub === 0) {
+      let a = R(2, 9), b = R(2, 9), c = R(2, 9);
+      const r = [['start', a, b, c]];
+      const lines = [`a, b, c = ${a}, ${b}, ${c}`];
+      const ops = shuf([
+        ['a = a + b', () => (a += b)],
+        ['b = a - c', () => (b = a - c)],
+        ['c = a * 2 - b', () => (c = a * 2 - b)],
+        ['a, b = b, a', () => ([a, b] = [b, a])]
+      ]).slice(0, 3);
+      for (const [s, f] of ops) {
+        f();
+        lines.push(s);
+        r.push([s, a, b, c]);
+      }
+      const x = a + b * 2 + c * 3;
+      return mk('py', 'print', x, [a + b + c, c + b * 2 + a * 3, x + 2, x - 3], ['step', 'a', 'b', 'c'], r, {
+        code: lines.join('\n') + '\nprint(a + b * 2 + c * 3)'
+      });
     }
-    const x = a + b * 2 + c * 3;
-    return mk(
-      'py',
-      'print',
-      x,
-      [old, a + b + c, c + b * 2 + a * 3, x + 2, x - 3],
-      ['step', 'a', 'b', 'c'],
-      r,
-      { code: lines.join('\n') + '\nprint(a + b * 2 + c * 3)' }
-    );
-  },
-
-  /* py — recursive functions (classic DİM Blok exam question) */
-  () => {
-    const mode = R(0, 2);
-    const c = R(1, 3);
-    const r = [];
-    if (mode === 0) {
+    if (sub === 1) {
+      const c = R(1, 3);
       const n = R(5, 7);
-      const f = (k) => {
-        if (k <= 1) return 1;
-        return f(k - 1) + c * f(k - 2);
-      };
+      const f = (k) => (k <= 1 ? 1 : f(k - 1) + c * f(k - 2));
+      const r = [];
       for (let i = 1; i <= n; i++) r.push([`f(${i})`, f(i)]);
       const ans = f(n);
       return mk('py', 'print', ans, [f(n - 1), ans + c, ans - 1, n * c + 1], ['call', 'return'], r, {
         code: `def f(n):\n    if n <= 1:\n        return 1\n    return f(n - 1) + ${c} * f(n - 2)\n\nprint(f(${n}))`
       });
     }
-    if (mode === 1) {
-      const n = R(9, 15);
-      const f = (k) => {
-        if (k <= 1) return 1;
-        if (k % 2 === 0) return k + f(Math.floor(k / 2));
-        return c + f(k - 1);
-      };
-      const trace = (k) => {
-        const v = f(k);
-        r.push([`f(${k})`, v]);
-      };
-      let cur = n;
-      const chain = [];
-      while (cur > 1) {
-        chain.push(cur);
-        cur = cur % 2 === 0 ? Math.floor(cur / 2) : cur - 1;
-      }
-      chain.push(1);
-      chain.reverse().forEach(trace);
-      const ans = f(n);
-      return mk('py', 'print', ans, [ans + 1, ans - 1, ans + c, n + c], ['call', 'return'], r, {
-        code: `def f(n):\n    if n <= 1:\n        return 1\n    if n % 2 == 0:\n        return n + f(n // 2)\n    return ${c} + f(n - 1)\n\nprint(f(${n}))`
-      });
-    }
-    const n = R(4, 6);
-    const f = (k) => (k <= 0 ? c : k * 2 + f(k - 1));
-    for (let i = 0; i <= n; i++) r.push([`f(${i})`, f(i)]);
-    const ans = f(n);
-    return mk('py', 'print', ans, [ans - c, ans + 2, f(n - 1), n * 2 + c], ['call', 'return'], r, {
-      code: `def f(n):\n    if n <= 0:\n        return ${c}\n    return n * 2 + f(n - 1)\n\nprint(f(${n}))`
-    });
-  },
-
-  /* py — 2D matrix diagonals & ASCII ord/chr */
-  () => {
-    if (Math.random() < 0.5) {
+    if (sub === 2) {
       const M = Array.from({ length: 3 }, () => Array.from({ length: 3 }, () => R(1, 9)));
       const mainDiag = M[0][0] + M[1][1] + M[2][2];
       const secDiag = M[0][2] + M[1][1] + M[2][0];
-      const askMain = Math.random() < 0.5;
+      const askMain = randFn() < 0.5;
       const ans = askMain ? mainDiag : secDiag;
       const code = `A = [\n    ${fm(M[0])},\n    ${fm(M[1])},\n    ${fm(M[2])}\n]\ns = 0\nfor i in range(3):\n    s += A[i][${askMain ? 'i' : '2 - i'}]\nprint(s)`;
       return mk(
@@ -1246,14 +1400,17 @@ const G = [
         ans,
         [askMain ? secDiag : mainDiag, mainDiag + secDiag, ans + M[1][1], ans - 1],
         ['i', 'element', 's'],
-        [0, 1, 2].map((i) => [i, askMain ? M[i][i] : M[i][2 - i], [0, 1, 2].slice(0, i + 1).reduce((a, idx) => a + (askMain ? M[idx][idx] : M[idx][2 - idx]), 0)]),
+        [0, 1, 2].map((i) => [
+          i,
+          askMain ? M[i][i] : M[i][2 - i],
+          [0, 1, 2].slice(0, i + 1).reduce((a, idx) => a + (askMain ? M[idx][idx] : M[idx][2 - idx]), 0)
+        ]),
         { code }
       );
     }
     const base = P(['A', 'a']);
     const startCode = base.charCodeAt(0);
-    const step = R(2, 6);
-    const ch = String.fromCharCode(startCode + step);
+    const ch = String.fromCharCode(startCode + R(2, 6));
     const d1 = R(2, 7), d2 = R(1, 6);
     const s = `${base}${d1}${ch}${d2}`;
     let res = 0;
@@ -1268,122 +1425,71 @@ const G = [
         r.push([c, `ord − ord('${base}') = ${diff}`, res]);
       }
     }
-    return mk(
-      'py',
-      'print',
-      res,
-      [d1 + d2, res + 1, res - 1, startCode + d1 + d2],
-      ['char', 'action', 's'],
-      r,
-      { code: `s = "${s}"\nt = 0\nfor c in s:\n    if "0" <= c <= "9":\n        t += int(c)\n    else:\n        t += ord(c) - ord("${base}")\nprint(t)` }
-    );
+    return mk('py', 'print', res, [d1 + d2, res + 1, res - 1, startCode + d1 + d2], ['char', 'action', 's'], r, {
+      code: `s = "${s}"\nt = 0\nfor c in s:\n    if "0" <= c <= "9":\n        t += int(c)\n    else:\n        t += ord(c) - ord("${base}")\nprint(t)`
+    });
   },
 
-  /* py — set & dict operations */
+  /* 14: num — mixed-base arithmetic, octal<->hex, and 2^a + 2^b - 2^c binary bits */
   () => {
-    const a = R(1, 5), b = R(6, 9), c = R(1, 5);
-    if (Math.random() < 0.5) {
-      const L = [a, b, a, c, b, a, R(1, 9)];
-      const uniq = [...new Set(L)];
-      const ans = uniq.length * 10 + sum(uniq);
-      return mk(
-        'py',
-        'print',
-        ans,
-        [L.length * 10 + sum(L), uniq.length * 10 + sum(L), L.length * 10 + sum(uniq), ans + 10],
-        ['expr', 'value'],
-        [['L', fm(L)], ['set(L)', `{${uniq.join(', ')}}`], ['len * 10 + sum', ans]],
-        { code: `L = ${fm(L)}\nS = set(L)\nprint(len(S) * 10 + sum(S))` }
-      );
-    }
-    const d = { a, b };
-    const x = R(2, 6), y = R(3, 8);
-    const ans = (d.a + x) + y + (d.b + y);
-    return mk(
-      'py',
-      'print',
-      ans,
-      [a + b + x + y, ans - y, ans + x, a + x + y],
-      ['step', 'd'],
-      [['start', `{a: ${a}, b: ${b}}`], ['d["a"] += ' + x, `{a: ${a + x}, b: ${b}}`], ['d["b"] += d.get("c", ' + y + ')', `{a: ${a + x}, b: ${b + y}}`]],
-      { code: `d = {"a": ${a}, "b": ${b}}\nd["a"] += ${x}\nd["b"] += d.get("c", ${y})\nprint(sum(d.values()))` }
-    );
-  },
-
-  /* num 1 — mixed-base arithmetic expression: (A)16 + (B)8 - (C)2 */
-  () => {
-    const a = R(20, 62);
-    const b = R(12, 55);
-    const c = R(5, Math.min(28, a + b - 2));
-    const val = a + b - c;
-    const h = a.toString(16).toUpperCase();
-    const o = b.toString(8);
-    const bi = c.toString(2);
-    const targetBase = P([10, 10, 8, 16]);
-    const ans = val.toString(targetBase).toUpperCase();
     const q = (az, en) => ({ code: C.lang === 'az' ? az : en, plain: 1 });
-    return mk(
-      'num',
-      'solve',
-      ans,
-      [
-        (a + b + c).toString(targetBase).toUpperCase(),
-        (val + 1).toString(targetBase).toUpperCase(),
-        Math.max(1, val - 1).toString(targetBase).toUpperCase(),
-        (val + 8).toString(targetBase).toUpperCase()
-      ],
-      ['term', 'decimal'],
-      [[`(${h})₁₆`, a], [`(${o})₈`, b], [`(${bi})₂`, c], [`result (${targetBase})`, `${ans} (${val}₁₀)`]],
-      q(
-        `Hesablayın: (${h})₁₆ + (${o})₈ − (${bi})₂ = ? (${targetBase}-lik say sistemində)`,
-        `Compute: (${h})₁₆ + (${o})₈ − (${bi})₂ = ? (in base ${targetBase})`
-      )
-    );
-  },
-
-  /* num 2 — direct Octal <-> Hexadecimal conversions (triads & tetrads) */
-  () => {
-    const n = R(80, 500);
-    const s8 = n.toString(8);
-    const s16 = n.toString(16).toUpperCase();
-    const s2 = n.toString(2);
-    const toHex = Math.random() < 0.5;
-    const q = (az, en) => ({ code: C.lang === 'az' ? az : en, plain: 1 });
-    if (toHex) {
+    const mode = R(0, 2);
+    if (mode === 0) {
+      const a = R(20, 62), b = R(12, 55), c = R(5, Math.min(28, a + b - 2));
+      const val = a + b - c;
+      const h = a.toString(16).toUpperCase(), o = b.toString(8), bi = c.toString(2);
+      const targetBase = P([10, 10, 8, 16]);
+      const ans = val.toString(targetBase).toUpperCase();
       return mk(
         'num',
         'solve',
-        s16,
-        [(n + 1).toString(16).toUpperCase(), Math.max(1, n - 1).toString(16).toUpperCase(), (n + 16).toString(16).toUpperCase(), s8],
-        ['step', 'value'],
-        [[`(${s8})₈`, '8-lik'], [`(${s2})₂`, '2-lik (triadalar)'], [`(${s16})₁₆`, `16-lıq (${n}₁₀)`]],
-        q(`(${s8})₈ ədədini 16-lıq say sisteminə çevirin:`, `Convert (${s8})₈ from octal to hexadecimal:`)
+        ans,
+        [
+          (a + b + c).toString(targetBase).toUpperCase(),
+          (val + 1).toString(targetBase).toUpperCase(),
+          Math.max(1, val - 1).toString(targetBase).toUpperCase(),
+          (val + 8).toString(targetBase).toUpperCase()
+        ],
+        ['term', 'decimal'],
+        [[`(${h})₁₆`, a], [`(${o})₈`, b], [`(${bi})₂`, c], [`result (${targetBase})`, `${ans} (${val}₁₀)`]],
+        q(
+          `Hesablayın: (${h})₁₆ + (${o})₈ − (${bi})₂ = ? (${targetBase}-lik say sistemində)`,
+          `Compute: (${h})₁₆ + (${o})₈ − (${bi})₂ = ? (in base ${targetBase})`
+        )
       );
     }
-    return mk(
-      'num',
-      'solve',
-      s8,
-      [(n + 1).toString(8), Math.max(1, n - 1).toString(8), (n + 8).toString(8), String(n)],
-      ['step', 'value'],
-      [[`(${s16})₁₆`, '16-lıq'], [`(${s2})₂`, '2-lik (tetradalar)'], [`(${s8})₈`, `8-lik (${n}₁₀)`]],
-      q(`(${s16})₁₆ ədədini 8-lik say sisteminə çevirin:`, `Convert (${s16})₁₆ from hexadecimal to octal:`)
-    );
-  },
-
-  /* num 3 — power-of-2 expression binary '1' or '0' bit count */
-  () => {
-    const e3 = R(1, 3);
-    const e2 = e3 + R(2, 5);
-    const e1 = e2 + R(2, 5);
+    if (mode === 1) {
+      const n = R(80, 500);
+      const s8 = n.toString(8), s16 = n.toString(16).toUpperCase(), s2 = n.toString(2);
+      const toHex = randFn() < 0.5;
+      return toHex
+        ? mk(
+            'num',
+            'solve',
+            s16,
+            [(n + 1).toString(16).toUpperCase(), Math.max(1, n - 1).toString(16).toUpperCase(), (n + 16).toString(16).toUpperCase(), s8],
+            ['step', 'value'],
+            [[`(${s8})₈`, '8-lik'], [`(${s2})₂`, '2-lik (triadalar)'], [`(${s16})₁₆`, `16-lıq (${n}₁₀)`]],
+            q(`(${s8})₈ ədədini 16-lıq say sisteminə çevirin:`, `Convert (${s8})₈ from octal to hexadecimal:`)
+          )
+        : mk(
+            'num',
+            'solve',
+            s8,
+            [(n + 1).toString(8), Math.max(1, n - 1).toString(8), (n + 8).toString(8), String(n)],
+            ['step', 'value'],
+            [[`(${s16})₁₆`, '16-lıq'], [`(${s2})₂`, '2-lik (tetradalar)'], [`(${s8})₈`, `8-lik (${n}₁₀)`]],
+            q(`(${s16})₁₆ ədədini 8-lik say sisteminə çevirin:`, `Convert (${s16})₁₆ from hexadecimal to octal:`)
+          );
+    }
+    const e3 = R(1, 3), e2 = e3 + R(2, 5), e1 = e2 + R(2, 5);
     const fmtPow = (e) => (e % 3 === 0 ? `8^${e / 3}` : e % 2 === 0 ? `4^${e / 2}` : `2^${e}`);
     const bigVal = (1n << BigInt(e1)) + (1n << BigInt(e2)) - (1n << BigInt(e3));
     const binStr = bigVal.toString(2);
     const ones = binStr.split('1').length - 1;
     const zeros = binStr.split('0').length - 1;
-    const askOnes = Math.random() < 0.65;
+    const askOnes = randFn() < 0.65;
     const ans = askOnes ? ones : zeros;
-    const q = (az, en) => ({ code: C.lang === 'az' ? az : en, plain: 1 });
     return mk(
       'num',
       'solve',
@@ -1398,41 +1504,34 @@ const G = [
     );
   },
 
-  /* num 4 — unknown base x equation: (digits)_x = N_10 */
+  /* 15: num — unknown base x equations, ASCII codes, and k-digit counts */
   () => {
-    const x = R(5, 12);
-    const n = R(x + 3, x * x - 1);
-    const repr = n.toString(x).toUpperCase();
-    const d1 = Math.floor(n / x);
-    const d0 = n % x;
     const q = (az, en) => ({ code: C.lang === 'az' ? az : en, plain: 1 });
-    return mk(
-      'num',
-      'solve',
-      x,
-      [x + 1, x - 1, x + 2, Math.max(2, x - 2)],
-      ['equation', 'step'],
-      [[`(${repr})ₓ = ${n}₁₀`, `${d1}·x + ${d0} = ${n}`], [`${d1}·x = ${n - d0}`, `x = ${x}`]],
-      q(
-        `(${repr})ₓ = ${n}₁₀ bərabərliyindən x say sisteminin əsasını tapın:`,
-        `Find the base x from the equality (${repr})ₓ = ${n}₁₀:`
-      )
-    );
-  },
-
-  /* num 5 — ASCII & Number Systems (Hex / Octal / Binary codes of characters) */
-  () => {
-    const isUpper = Math.random() < 0.5;
-    const refChar = isUpper ? 'A' : 'a';
-    const refCode = refChar.charCodeAt(0);
-    const offset = R(1, 14);
-    const targetCode = refCode + offset;
-    const targetChar = String.fromCharCode(targetCode);
-    const base = P([16, 8]);
-    const encoded = targetCode.toString(base).toUpperCase();
-    const askCode = Math.random() < 0.6;
-    const q = (az, en) => ({ code: C.lang === 'az' ? az : en, plain: 1 });
-    if (askCode) {
+    const mode = R(0, 2);
+    if (mode === 0) {
+      const x = R(5, 12);
+      const n = R(x + 3, x * x - 1);
+      const repr = n.toString(x).toUpperCase();
+      const d1 = Math.floor(n / x), d0 = n % x;
+      return mk(
+        'num',
+        'solve',
+        x,
+        [x + 1, x - 1, x + 2, Math.max(2, x - 2)],
+        ['equation', 'step'],
+        [[`(${repr})ₓ = ${n}₁₀`, `${d1}·x + ${d0} = ${n}`], [`${d1}·x = ${n - d0}`, `x = ${x}`]],
+        q(`(${repr})ₓ = ${n}₁₀ bərabərliyindən x say sisteminin əsasını tapın:`, `Find the base x from the equality (${repr})ₓ = ${n}₁₀:`)
+      );
+    }
+    if (mode === 1) {
+      const isUpper = randFn() < 0.5;
+      const refChar = isUpper ? 'A' : 'a';
+      const refCode = refChar.charCodeAt(0);
+      const offset = R(1, 14);
+      const targetCode = refCode + offset;
+      const targetChar = String.fromCharCode(targetCode);
+      const base = P([16, 8]);
+      const encoded = targetCode.toString(base).toUpperCase();
       return mk(
         'num',
         'solve',
@@ -1446,191 +1545,163 @@ const G = [
         )
       );
     }
-    return mk(
-      'num',
-      'solve',
-      targetChar,
-      [String.fromCharCode(targetCode + 1), String.fromCharCode(targetCode - 1), String.fromCharCode(targetCode + 2), refChar],
-      ['step', 'value'],
-      [[`(${encoded})_${base}`, `${targetCode}₁₀`], [`${targetCode} − ${refCode}`, `+${offset} ('${refChar}' → '${targetChar}')`]],
-      q(
-        `ASCII cədvəlində '${refChar}' simvolunun onluq kodu ${refCode}-dir. ${base}-lik kodu (${encoded})_${base} olan simvol hansıdır?`,
-        `In ASCII, '${refChar}' is ${refCode}₁₀. Which character has base-${base} code (${encoded})_${base}?`
-      )
-    );
-  },
-
-  /* num 6 — classic decimal <-> base conversions & binary 1s/0s */
-  () => {
     const b = P([2, 3, 4, 5, 8, 16]);
-    const n = R(25, 250);
-    const o = n.toString(b).toUpperCase();
-    const kind = P(['to', 'from', 'ones', 'zeros']);
-    let x = n;
-    const r = [];
-    while (x) {
-      r.push([x, Math.floor(x / b), (x % b).toString(b).toUpperCase()]);
-      x = Math.floor(x / b);
-    }
-    const dg = [...o].map((c) => parseInt(c, b));
-    const H = ['n', `n // ${b}`, `n % ${b}`];
-    const q = (az, en) => ({ code: C.lang === 'az' ? az : en, plain: 1 });
-
-    if (kind === 'to') {
-      return mk(
-        'num',
-        'solve',
-        o,
-        [[...o].reverse().join(''), (n + 1).toString(b).toUpperCase(), (n - 1).toString(b).toUpperCase(), (n + b).toString(b).toUpperCase()],
-        H,
-        r,
-        q(`${n}₁₀ = ?  (${b}-lik say sistemində)`, `${n}₁₀ in base ${b} = ?`)
-      );
-    }
-    if (kind === 'from') {
-      return mk(
-        'num',
-        'solve',
-        n,
-        [n + 1, n - 1, n + b, sum(dg)],
-        ['digit', 'power', 'value'],
-        dg.map((d, i) => [d, `${b}^${dg.length - 1 - i}`, d * b ** (dg.length - 1 - i)]),
-        q(`(${o})_${b} ədədini onluq say sisteminə çevirin:`, `Convert (${o})_${b} to decimal:`)
-      );
-    }
-    const z = n.toString(2);
-    const isOne = kind === 'ones';
-    const c = z.split(isOne ? '1' : '0').length - 1;
+    const k = R(2, b > 5 ? 3 : 4);
+    const lo = b ** (k - 1), hi = b ** k - 1, c = hi - lo + 1;
     return mk(
       'num',
       'solve',
       c,
-      [z.length, z.length - c, c + 1, Math.max(0, c - 1)],
-      ['bit', 'count'],
-      [...z].map((d, i) => [d, z.slice(0, i + 1).split(isOne ? '1' : '0').length - 1]),
-      q(`${n}₁₀ ədədinin ikilik yazılışında neçə "${isOne ? '1' : '0'}" var?`, `How many "${isOne ? '1' : '0'}" bits are in ${n}₁₀?`)
+      [b ** k, hi, lo, c + 1],
+      ['value', 'result'],
+      [['min', lo], ['max', hi], ['max − min + 1', c]],
+      q(`${b}-lik say sistemində neçə dənə ${k} rəqəmli natural ədəd var?`, `How many ${k}-digit natural numbers exist in base ${b}?`)
     );
   },
 
-  /* num 7 — k-digit count, digit length, and positional expansion */
+  /* 16: logic — boolean precedence, propositional {0,1} formulas, and integer boundary inequalities */
   () => {
-    const b = P([2, 3, 4, 5, 8, 16]);
-    const k = R(2, b > 5 ? 3 : 4);
-    const kind = R(0, 2);
     const q = (az, en) => ({ code: C.lang === 'az' ? az : en, plain: 1 });
-    if (kind === 0) {
-      const lo = b ** (k - 1);
-      const hi = b ** k - 1;
-      const c = hi - lo + 1;
+    const mode = R(0, 2);
+    if (mode === 0) {
+      const a = R(2, 20), b = R(2, 20), c = R(2, 20);
+      const at = shuf([
+        ['a > b', a > b],
+        ['a < c', a < c],
+        ['a % 2 == 0', a % 2 === 0],
+        ['b % 3 != 0', b % 3 !== 0],
+        ['c >= b', c >= b],
+        ['a == b', a === b]
+      ]);
+      const [A, Bb, Cc] = at;
+      const x = A[1], y = Bb[1], z = Cc[1];
+      const [e, v] = P([
+        [`${A[0]} and ${Bb[0]} or ${Cc[0]}`, (x && y) || z],
+        [`not ${A[0]} or ${Bb[0]} and ${Cc[0]}`, !x || (y && z)],
+        [`not (${A[0]} or ${Bb[0]}) and ${Cc[0]}`, !(x || y) && z],
+        [`${A[0]} or not ${Bb[0]} and ${Cc[0]}`, x || (!y && z)]
+      ]);
       return mk(
-        'num',
-        'solve',
-        c,
-        [b ** k, hi, lo, c + 1],
-        ['value', 'result'],
-        [['min', lo], ['max', hi], ['max − min + 1', c]],
-        q(`${b}-lik say sistemində neçə dənə ${k} rəqəmli natural ədəd var?`, `How many ${k}-digit natural numbers exist in base ${b}?`)
+        'logic',
+        'print',
+        B(v),
+        [B(!v), 'None', 'Error', '1'],
+        ['expr', 'value'],
+        [...[A, Bb, Cc].map((p) => [p[0], B(p[1])]), ['result (not → and → or)', B(v)]],
+        { code: `a, b, c = ${a}, ${b}, ${c}\nprint(${e})` }
       );
     }
-    if (kind === 1) {
-      const diffDec = b ** k - 1 - b ** (k - 1);
+    if (mode === 1) {
+      const A = R(0, 1), Bv = R(0, 1), Cv = R(0, 1);
+      const imp = (p, q2) => (!p || q2 ? 1 : 0);
+      const eqv = (p, q2) => (p === q2 ? 1 : 0);
+      const not = (p) => (p ? 0 : 1);
+      const and = (p, q2) => (p && q2 ? 1 : 0);
+      const or = (p, q2) => (p || q2 ? 1 : 0);
+      const V = [
+        ['(A ∧ ¬B) ∨ (B → C)', or(and(A, not(Bv)), imp(Bv, Cv))],
+        ['¬(A ∨ B) ∧ (C ↔ A)', and(not(or(A, Bv)), eqv(Cv, A))],
+        ['(A → B) ∧ (¬C ∨ A)', and(imp(A, Bv), or(not(Cv), A))],
+        ['(¬A ∧ B) → (C ∨ ¬B)', imp(and(not(A), Bv), or(Cv, not(Bv)))]
+      ];
+      const [expr, ans] = P(V);
       return mk(
-        'num',
+        'logic',
         'solve',
-        diffDec,
-        [b ** k - 1, b ** (k - 1), diffDec + 1, diffDec - 1],
-        ['item', 'decimal'],
-        [['max', b ** k - 1], ['min', b ** (k - 1)], ['max − min', diffDec]],
+        ans,
+        [ans ? 0 : 1, 2, -1],
+        ['A', 'B', 'C', expr],
+        [[A, Bv, Cv, ans]],
         q(
-          `${b}-lik sistemdə ən böyük və ən kiçik ${k} rəqəmli natural ədədlərin fərqini 10-luq sistemdə tapın:`,
-          `Find the decimal difference between the largest and smallest ${k}-digit natural numbers in base ${b}:`
+          `A = ${A}, B = ${Bv}, C = ${Cv} olduqda məntiqi ifadənin qiymətini tapın:\n${expr}`,
+          `Find the truth value (0 or 1) when A = ${A}, B = ${Bv}, C = ${Cv}:\n${expr}`
         )
       );
     }
-    const baseP = P([8, 16]);
-    const c2 = R(1, baseP - 1), c1 = R(0, baseP - 1), c0 = R(1, baseP - 1);
-    const ans = `${c2.toString(baseP)}${c1.toString(baseP)}${c0.toString(baseP)}`.toUpperCase();
-    return mk(
-      'num',
-      'solve',
-      ans,
-      [`${c2}${c1}${c0}0`, `${c0}${c1}${c2}`.toUpperCase(), String(c2 * baseP * baseP + c1 * baseP + c0), `${c2}${c0}`.toUpperCase()],
-      ['term', 'digit'],
-      [[`${c2}·${baseP}²`, c2.toString(baseP).toUpperCase()], [`${c1}·${baseP}¹`, c1.toString(baseP).toUpperCase()], [`${c0}·${baseP}⁰`, c0.toString(baseP).toUpperCase()]],
-      q(
-        `${c2}·${baseP}² + ${c1}·${baseP}¹ + ${c0} ifadəsinin ${baseP}-lik say sistemində yazılışını tapın:`,
-        `Write ${c2}·${baseP}² + ${c1}·${baseP}¹ + ${c0} in base ${baseP}:`
-      )
-    );
-  },
-
-  /* 13: logic — boolean expressions & operator precedence */
-  () => {
-    const a = R(2, 20), b = R(2, 20), c = R(2, 20);
-    const at = [
-      ['a > b', a > b],
-      ['a < c', a < c],
-      ['a % 2 == 0', a % 2 === 0],
-      ['b % 3 != 0', b % 3 !== 0],
-      ['c >= b', c >= b],
-      ['a == b', a === b]
-    ].sort(() => Math.random() - 0.5);
-    const [A, Bb, Cc] = at;
-    const x = A[1], y = Bb[1], z = Cc[1];
-    const [e, v] = P([
-      [`${A[0]} and ${Bb[0]} or ${Cc[0]}`, (x && y) || z],
-      [`not ${A[0]} or ${Bb[0]} and ${Cc[0]}`, !x || (y && z)],
-      [`not (${A[0]} or ${Bb[0]}) and ${Cc[0]}`, !(x || y) && z],
-      [`${A[0]} or not ${Bb[0]} and ${Cc[0]}`, x || (!y && z)],
-      [`(${A[0]} or ${Bb[0]}) and not ${Cc[0]}`, (x || y) && !z],
-      [`not ${A[0]} and not ${Bb[0]} or ${Cc[0]}`, (!x && !y) || z]
-    ]);
-    return mk(
-      'logic',
-      'print',
-      B(v),
-      [B(!v), 'None', 'Error', '1'],
-      ['expr', 'value'],
-      [...[A, Bb, Cc].map((p) => [p[0], B(p[1])]), ['result (not → and → or)', B(v)]],
-      { code: `a, b, c = ${a}, ${b}, ${c}\nprint(${e})` }
-    );
-  },
-
-  /* logic 2 — propositional formula with A, B, C in {0, 1} */
-  () => {
-    const A = R(0, 1), Bv = R(0, 1), Cv = R(0, 1);
-    const imp = (p, q) => (!p || q ? 1 : 0);
-    const eqv = (p, q) => (p === q ? 1 : 0);
-    const not = (p) => (p ? 0 : 1);
-    const and = (p, q) => (p && q ? 1 : 0);
-    const or = (p, q) => (p || q ? 1 : 0);
-    const V = [
-      ['(A ∧ ¬B) ∨ (B → C)', or(and(A, not(Bv)), imp(Bv, Cv))],
-      ['¬(A ∨ B) ∧ (C ↔ A)', and(not(or(A, Bv)), eqv(Cv, A))],
-      ['(A → B) ∧ (¬C ∨ A)', and(imp(A, Bv), or(not(Cv), A))],
-      ['(¬A ∧ B) → (C ∨ ¬B)', imp(and(not(A), Bv), or(Cv, not(Bv)))],
-      ['(A ↔ ¬B) ∨ (B ∧ C)', or(eqv(A, not(Bv)), and(Bv, Cv))]
-    ];
-    const [expr, ans] = P(V);
-    const q = (az, en) => ({ code: C.lang === 'az' ? az : en, plain: 1 });
+    /* Integer boundary inequality: ¬(x ≤ a) ∧ (x < b) or ¬(x < a) ∧ ¬(x ≥ b) */
+    const a = R(12, 35);
+    const b = a + R(4, 14);
+    const variant = R(0, 2);
+    let expr = '';
+    let ans = 0;
+    let lo = 0;
+    let hi = 0;
+    if (variant === 0) {
+      expr = `¬(x ≤ ${a}) ∧ (x < ${b})`;
+      lo = a + 1;
+      hi = b - 1;
+      ans = hi;
+    } else if (variant === 1) {
+      expr = `¬(x < ${a}) ∧ ¬(x > ${b})`;
+      lo = a;
+      hi = b;
+      ans = lo;
+    } else {
+      expr = `¬(x ≤ ${a}) ∧ ¬(x ≥ ${b}) ∧ (x təkdir / is odd)`;
+      lo = a + 1;
+      hi = b - 1;
+      const odds = [];
+      for (let x = lo; x <= hi; x++) if (x % 2 !== 0) odds.push(x);
+      ans = odds.at(-1) ?? lo;
+    }
+    const askMin = variant === 1;
     return mk(
       'logic',
       'solve',
       ans,
-      [ans ? 0 : 1, 2, -1],
-      ['A', 'B', 'C', expr],
-      [[A, Bv, Cv, ans]],
+      [ans + 1, ans - 1, askMin ? hi : lo, b],
+      ['interval', 'boundary'],
+      [[expr, `[${lo}, ${hi}]`], [askMin ? 'ən kiçik / min' : 'ən böyük / max', ans]],
       q(
-        `A = ${A}, B = ${Bv}, C = ${Cv} olduqda məntiqi ifadənin qiymətini tapın:\n${expr}`,
-        `Find the truth value (0 or 1) when A = ${A}, B = ${Bv}, C = ${Cv}:\n${expr}`
+        `${expr} məntiqi ifadəsini doğru edən ${askMin ? 'ən kiçik' : 'ən böyük'} tam x ədədini tapın:`,
+        `Find the ${askMin ? 'smallest' : 'largest'} integer x that makes ${expr} True:`
       )
     );
   },
 
-  /* 14: info — information measurement & encoding (ASCII/Unicode, alphabet N=2^i, images, audio, transfer) */
+  /* 17: info — encoding (alphabet, text, raster, audio, transfer) + directory path traversal with .. */
   () => {
-    const kind = P(['text', 'alphabet', 'image', 'audio', 'net']);
     const q = (az, en) => ({ code: C.lang === 'az' ? az : en, plain: 1 });
+    const kind = P(['alphabet', 'text', 'image', 'audio', 'net', 'dir']);
+
+    if (kind === 'dir') {
+      const drives = ['C:', 'D:'];
+      const folders = ['Users', 'Admin', 'Documents', 'DIM', '2026', 'Informatika', 'Test', 'Python', 'Data', 'Arxiv'];
+      const picked = shuf(folders).slice(0, 4);
+      const startStack = [P(drives), picked[0], picked[1]];
+      const startPath = startStack.join('\\');
+      const ops = [
+        ['↑ (yuxarı / up)', -1, null],
+        ['↑ (yuxarı / up)', -1, null],
+        [`↓ ${picked[2]}`, 1, picked[2]],
+        [`↓ ${picked[3]}`, 1, picked[3]]
+      ];
+      const stack = [...startStack];
+      const trace = [['start', stack.join('\\')]];
+      for (const [label, dir, name] of ops) {
+        if (dir < 0 && stack.length > 1) stack.pop();
+        else if (dir > 0) stack.push(name);
+        trace.push([label, stack.join('\\')]);
+      }
+      const ans = stack.join('\\');
+      return mk(
+        'info',
+        'solve',
+        ans,
+        [
+          `${startStack[0]}\\${picked[2]}\\${picked[3]}`,
+          `${startPath}\\${picked[2]}\\${picked[3]}`,
+          `${startStack[0]}\\${picked[0]}\\${picked[3]}`,
+          `${startStack[0]}\\${picked[3]}`
+        ],
+        ['əməliyyat / step', 'kataloq / path'],
+        trace,
+        q(
+          `İstifadəçi əvvəlcə ${startPath} kataloqunda idi. O, ardıcıl olaraq 2 səviyyə yuxarı qalxdı, sonra "${picked[2]}" və onun içindəki "${picked[3]}" kataloquna daxil oldu. Cari kataloqun tam yolunu tapın:`,
+          `A user starts in ${startPath}, moves up 2 levels, then enters "${picked[2]}" and then "${picked[3]}". What is the final full path?`
+        )
+      );
+    }
 
     if (kind === 'alphabet') {
       const bits = R(5, 9);
@@ -1652,7 +1723,7 @@ const G = [
     }
 
     if (kind === 'text') {
-      const uni = Math.random() < 0.5;
+      const uni = randFn() < 0.5;
       const pages = P([8, 16, 32]);
       const lines = P([32, 64]);
       const perLine = P([32, 64]);
@@ -1744,8 +1815,121 @@ const G = [
     );
   },
 
-  /* 15: graph — DAG path counting (A -> K or A -> M -> K) */
+  /* 18: db — Relational Database (Verilənlər Bazası) compound AND / OR / NOT filtering */
   () => {
+    const names = ['Əli', 'Aynur', 'Murad', 'Leyla', 'Rəşad', 'Nigar', 'Kamran', 'Səbinə'];
+    const cities = ['Bakı', 'Gəncə', 'Sumqayıt', 'Şəki'];
+    const depts = ['İT', 'Riyaziyyat', 'Fizika'];
+    const rows = Array.from({ length: 6 }, (_, idx) => ({
+      id: idx + 1,
+      ad: names[idx],
+      seher: P(cities),
+      bal: R(450, 690),
+      bolme: P(depts)
+    }));
+
+    const cCity = P(cities);
+    const cBal = P([520, 560, 600]);
+    const cDept = P(depts);
+    const variant = R(0, 2);
+
+    let condStr = '';
+    let pred = () => false;
+    if (variant === 0) {
+      condStr = `(Şəhər = "${cCity}" VƏ YA Bal > ${cBal}) VƏ Bölmə ≠ "${cDept}"`;
+      pred = (r) => (r.seher === cCity || r.bal > cBal) && r.bolme !== cDept;
+    } else if (variant === 1) {
+      condStr = `DEYİL (Şəhər = "${cCity}") VƏ (Bal ≥ ${cBal} VƏ YA Bölmə = "${cDept}")`;
+      pred = (r) => r.seher !== cCity && (r.bal >= cBal || r.bolme === cDept);
+    } else {
+      condStr = `(Bal > ${cBal} VƏ Bölmə = "${cDept}") VƏ YA Şəhər = "${cCity}"`;
+      pred = (r) => (r.bal > cBal && r.bolme === cDept) || r.seher === cCity;
+    }
+
+    const matched = rows.filter(pred);
+    const ans = matched.length;
+
+    const tblHtml = `
+      <div class="text-xs sm:text-sm mb-2.5" style="color: var(--fg);">
+        ${
+          C.lang === 'az'
+            ? `Aşağıdakı verilənlər bazası cədvəlində <strong>${esc(condStr)}</strong> şərtini ödəyən neçə yazı (sətir) var?`
+            : `How many records in the table below satisfy: <strong>${esc(condStr)}</strong>?`
+        }
+      </div>
+      <div class="overflow-x-auto rounded-lg border" style="border-color: var(--line);">
+        <table class="db-tbl">
+          <tr><th>ID</th><th>Ad</th><th>Şəhər</th><th>Bal</th><th>Bölmə</th></tr>
+          ${rows
+            .map(
+              (r) =>
+                `<tr><td>${r.id}</td><td>${esc(r.ad)}</td><td>${esc(r.seher)}</td><td>${r.bal}</td><td>${esc(r.bolme)}</td></tr>`
+            )
+            .join('')}
+        </table>
+      </div>`;
+
+    return mk(
+      'db',
+      'solve',
+      ans,
+      [ans + 1, Math.max(0, ans - 1), rows.length - ans, ans + 2],
+      ['ID / Ad', 'Şəhər / Bal / Bölmə', 'uyğun / match'],
+      rows.map((r) => [`#${r.id} ${r.ad}`, `${r.seher}, ${r.bal}, ${r.bolme}`, pred(r) ? '✓ Hə' : '✗ Yox']),
+      { flow: tblHtml }
+    );
+  },
+
+  /* 19: graph — DAG path counting (A -> K or A -> M -> K) AND weighted shortest path (A -> E) */
+  () => {
+    if (randFn() < 0.42) {
+      /* Weighted shortest path from A to E */
+      const wAB = R(2, 6), wAC = R(3, 8), wBC = R(1, 3), wBD = R(5, 10), wCD = R(2, 5), wCE = R(7, 13), wDE = R(2, 6);
+      const dB = wAB;
+      const dC = Math.min(wAC, dB + wBC);
+      const dD = Math.min(dB + wBD, dC + wCD);
+      const dE = Math.min(dC + wCE, dD + wDE);
+
+      const pos = { A: [42, 105], B: [145, 42], C: [145, 168], D: [255, 42], E: [345, 105] };
+      const edges = [
+        ['A', 'B', wAB],
+        ['A', 'C', wAC],
+        ['B', 'C', wBC],
+        ['B', 'D', wBD],
+        ['C', 'D', wCD],
+        ['C', 'E', wCE],
+        ['D', 'E', wDE]
+      ];
+      const svgLines = edges
+        .map(([u, v, w]) => {
+          const [x1, y1] = pos[u];
+          const [x2, y2] = pos[v];
+          const mx = ((x1 + x2) / 2).toFixed(1);
+          const my = ((y1 + y2) / 2 - 6).toFixed(1);
+          return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><rect x="${mx - 10}" y="${my - 10}" width="20" height="14" rx="3" fill="var(--bg)" stroke="none"/><text x="${mx}" y="${my + 1}" class="wt">${w}</text>`;
+        })
+        .join('');
+      const svgNodes = Object.entries(pos)
+        .map(([u, [x, y]]) => `<circle cx="${x}" cy="${y}" r="15"/><text x="${x}" y="${y + 5}">${u}</text>`)
+        .join('');
+      const graphSvg = `<svg class="graph-svg" width="385" viewBox="0 0 385 210" role="img">${svgLines}${svgNodes}</svg>`;
+      const promptText =
+        C.lang === 'az'
+          ? 'Çəkili qrafda A məntəqəsindən E məntəqəsinə gedən ən qısa yolun uzunluğunu tapın:'
+          : 'Find the shortest path length from vertex A to vertex E in the weighted graph:';
+
+      return mk(
+        'graph',
+        'solve',
+        dE,
+        [dC + wCE, dD + wDE, wAB + wBD + wDE, dE + 2, Math.max(1, dE - 1)],
+        ['təpə / vertex', 'ən qısa məsafə'],
+        [['A', 0], ['B', dB], ['C', dC], ['D', dD], ['E', dE]],
+        { flow: `<div class="text-sm mb-2 text-center" style="color: var(--fg);">${esc(promptText)}</div>` + graphSvg }
+      );
+    }
+
+    /* Directed Acyclic Graph path counting */
     const nodes = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'K'];
     const pos = {
       A: [36, 110],
@@ -1768,7 +1952,7 @@ const G = [
       ['F', 'K'],
       ['G', 'K']
     ];
-    const extras = [
+    const extras = shuf([
       ['B', 'C'],
       ['C', 'D'],
       ['B', 'F'],
@@ -1777,32 +1961,23 @@ const G = [
       ['D', 'F'],
       ['E', 'F'],
       ['F', 'G']
-    ]
-      .sort(() => Math.random() - 0.5)
-      .slice(0, R(3, 5));
+    ]).slice(0, R(3, 5));
     const allEdges = [...edges, ...extras];
 
-    const countPaths = (start, end, forbid = null) => {
+    const countPaths = (start, end) => {
       const dp = Object.fromEntries(nodes.map((u) => [u, 0]));
       dp[start] = 1;
       for (const u of nodes) {
-        if (u === forbid) {
-          dp[u] = 0;
-          continue;
-        }
         for (const [x, y] of allEdges) {
-          if (x === u && y !== forbid) dp[y] += dp[x];
+          if (x === u) dp[y] += dp[x];
         }
       }
       return { total: dp[end], dp };
     };
 
-    const viaMode = Math.random() < 0.45;
+    const viaMode = randFn() < 0.45;
     const via = P(['B', 'C', 'D', 'E', 'F', 'G']);
-    let ans = 0;
-    let rows = [];
-    let p1 = 0;
-    let p2 = 0;
+    let ans = 0, rows = [], p1 = 0, p2 = 0;
     const allRes = countPaths('A', 'K');
 
     if (viaMode) {
@@ -1823,8 +1998,7 @@ const G = [
       .map(([u, v]) => {
         const [x1, y1] = pos[u];
         const [x2, y2] = pos[v];
-        const dx = x2 - x1;
-        const dy = y2 - y1;
+        const dx = x2 - x1, dy = y2 - y1;
         const dist = Math.hypot(dx, dy);
         const r = 16;
         const sx = (x1 + (dx / dist) * r).toFixed(1);
@@ -1860,12 +2034,12 @@ const G = [
       viaMode ? [allRes.total, p1 + p2, ans + 2, Math.max(1, ans - 2)] : [ans + 1, Math.max(1, ans - 1), ans + 2, ans + 3],
       ['təpə / path', 'yollar / count'],
       rows,
-      { flow: `<div class="text-sm mb-1" style="color: var(--fg);">${esc(promptText)}</div>` + graphSvg }
+      { flow: `<div class="text-sm mb-2 text-center" style="color: var(--fg);">${esc(promptText)}</div>` + graphSvg }
     );
   }
 ];
 
-/* Map each generator index to its single strict topic category */
+/* Map each generator index to its strict topic category */
 const CAT = G.map((g) => g().cat);
 const clean = (s) => s !== '' && !/undefined|NaN|Infinity|\d\.\d/.test(s);
 
@@ -1892,19 +2066,50 @@ function gen(last, allowedIds = null) {
       : P([[...a].reverse().join(''), a.slice(1), a.slice(0, -1), a + a[0], a[0] + a, a.slice(2) + a.slice(0, 2)]);
     if (clean(w)) set.add(w);
   }
-  q.opts = [...set].sort(() => Math.random() - 0.5);
+  q.opts = shuf([...set]);
   return q;
 }
 
 const hl = (c) =>
   esc(c).replace(
-    /("[^"]*")|\b(for|in|while|if|continue|break|def|return|print|range|len|str|and|or|not|global)\b|\b(\d+)\b/g,
+    /("[^"]*")|\b(for|in|while|if|continue|break|def|return|print|range|len|str|int|ord|chr|set|sum|and|or|not|global)\b|\b(\d+)\b/g,
     (m, s, k) => `<span class="${s ? 's' : k ? 'k' : 'n'}">${m}</span>`
   );
 
-const body = (q) =>
-  `<div class="q mb-3 text-sm" style="color: var(--fg);">${t(q.k)}</div>` +
-  (q.flow || `<pre class="code-box"${q.plain ? ' style="white-space:pre-wrap"' : ''}>${q.plain ? esc(q.code) : hl(q.code)}</pre>`);
+function renderCodeBlock(code) {
+  const lines = code.split('\n');
+  const gutter = lines.map((_, idx) => idx + 1).join('\n');
+  return `
+    <div class="code-wrap">
+      <div class="code-head">
+        <span>${t('codeLabel')}</span>
+        <span>${lines.length} ln</span>
+      </div>
+      <div class="code-grid">
+        <pre class="code-lines" aria-hidden="true">${gutter}</pre>
+        <pre class="code-box">${hl(code)}</pre>
+      </div>
+    </div>`;
+}
+
+const renderQuestionBody = (q) => {
+  const prompt = `<div class="q mb-3 text-sm font-semibold" style="color: var(--fg);">${t(q.k)}</div>`;
+  if (q.flow) {
+    return `${prompt}<div class="diagram-stage">${q.flow}</div>`;
+  }
+  if (q.plain) {
+    return `${prompt}<div class="plain-box">${esc(q.code)}</div>`;
+  }
+  return `${prompt}${renderCodeBlock(q.code)}`;
+};
+
+function renderTraceTable(q) {
+  return `<div class="overflow-x-auto"><table class="trace-tbl text-xs"><tr>${q.h
+    .map((h) => `<th>${esc(h)}</th>`)
+    .join('')}</tr>${q.r
+    .map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`)
+    .join('')}</table></div>`;
+}
 
 /* ---------- Runtime State & Sound ---------- */
 let S, tick, wait, tab = false, ac;
@@ -1917,25 +2122,50 @@ function beep(ok) {
     const g = ac.createGain();
     o.type = ok ? 'sine' : 'square';
     o.frequency.value = ok ? 880 : 140;
-    g.gain.setValueAtTime(0.07, ac.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.15);
+    g.gain.setValueAtTime(0.06, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.14);
     o.connect(g).connect(ac.destination);
     o.start();
-    o.stop(ac.currentTime + 0.16);
+    o.stop(ac.currentTime + 0.15);
   } catch {
-    /* Web Audio blocked before gesture */
+    /* Web Audio blocked before interaction */
   }
 }
 
 const key = () => [C.mode, C.n, C.topic, C.input].join('|');
 const bestText = () => {
   const b = stats.best[key()];
-  return b == null ? '—' : C.mode === 'sprint' ? b.toFixed(1) + 's' : b;
+  return b == null ? '—' : C.mode === 'sprint' || C.mode === 'dim30' ? b.toFixed(1) + 's' : b;
 };
 
-function reset(drillIds = null) {
+/* Effective input mode: DİM 30 switches automatically from choice (#1-22) to typed (#23-30) */
+function activeInputMode() {
+  if (S?.daily) return 'choice';
+  if (C.mode === 'dim30') {
+    const qIdx = S ? S.log.length : 0;
+    return qIdx >= 22 ? 'type' : 'choice';
+  }
+  return C.input;
+}
+
+function toggleScratchpad() {
+  if (!S?.on) return;
+  S.scratchOpen = !S.scratchOpen;
+  const wrap = $('#scratchWrap');
+  const btn = $('#scratchBtn');
+  if (wrap) wrap.classList.toggle('hidden', !S.scratchOpen);
+  if (btn) btn.classList.toggle('on', S.scratchOpen);
+  if (S.scratchOpen) {
+    $('#scratchBox')?.focus();
+  } else {
+    $('#in')?.focus();
+  }
+}
+
+function reset(drillIds = null, isDaily = false) {
   clearInterval(tick);
   clearTimeout(wait);
+  setSeed(isDaily ? todayKey() : null);
   S = {
     on: false,
     done: false,
@@ -1944,21 +2174,62 @@ function reset(drillIds = null) {
     bs: 0,
     lives: C.n,
     lock: false,
-    drillIds: drillIds && drillIds.length ? drillIds : null
+    drillIds: drillIds && drillIds.length ? drillIds : null,
+    daily: isDaily,
+    scratchOpen: false,
+    scratchText: '',
+    awaitingNext: false
   };
   nav();
   $('#hint').textContent = t('hint');
-  if (S.drillIds) return start();
+  if (S.drillIds || S.daily) return start();
+  const modeLabel =
+    C.mode === 'survival'
+      ? `${t('survival')} · ${C.n} ♥`
+      : C.mode === 'dim30'
+      ? `${t('dim30')} · 30`
+      : C.mode === 'practice'
+      ? t('practice')
+      : `${t(C.mode)} · ${C.n}`;
+
   $('#app').innerHTML = `
-    <div class="card p-6">
-      <p class="mt-0 mb-3 text-base">${t('start')}</p>
-      <p class="text-sm mb-5" style="color: var(--mut);">
-        ${t('best')}: <strong style="color: var(--fg);">${bestText()}</strong><br>
-        ${t('total')}: <strong style="color: var(--fg);">${stats.streak}</strong> · ${t('runs')}: <strong style="color: var(--fg);">${stats.hist.length}</strong>
-      </p>
-      <button type="button" class="px-4 py-2 rounded-lg font-bold cursor-pointer" style="background: var(--acc); color: var(--bg);" data-go="start">
-        ▶ ${t('startBtn')} (${t(C.mode)} ${C.n})
-      </button>
+    <div class="card p-6 sm:p-8">
+      <div class="rolling-bar"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pt-1">
+        <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md" style="background: var(--bg); color: var(--acc); border: 1px solid var(--line);">
+          ${modeLabel} · ${t(C.topic)}
+        </span>
+        <span class="text-xs" style="color: var(--mut);">${C.mode === 'dim30' ? '1–22 A–E · 23–30 Açıq' : t(C.input)}</span>
+      </div>
+      <h2 class="m-0 mb-2 text-xl sm:text-2xl font-bold" style="color: var(--fg);">${t('start')}</h2>
+      <p class="m-0 mb-6 text-xs sm:text-sm leading-relaxed" style="color: var(--mut);">${t('subStart')}</p>
+
+      <div class="grid grid-cols-3 gap-3 mb-6">
+        <div class="stat-tile">
+          <div class="text-[11px] mb-1" style="color: var(--mut);">${t('best')}</div>
+          <div class="text-lg sm:text-xl font-bold" style="color: var(--acc);">${bestText()}</div>
+        </div>
+        <div class="stat-tile">
+          <div class="text-[11px] mb-1" style="color: var(--mut);">${t('total')}</div>
+          <div class="text-lg sm:text-xl font-bold" style="color: var(--fg);">🔥 ${stats.streak}</div>
+        </div>
+        <div class="stat-tile">
+          <div class="text-[11px] mb-1" style="color: var(--mut);">${t('runs')}</div>
+          <div class="text-lg sm:text-xl font-bold" style="color: var(--fg);">${stats.hist.length}</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <button type="button" class="px-5 py-2.5 rounded-xl font-bold text-sm cursor-pointer transition-transform hover:scale-[1.02]" style="background: var(--acc); color: var(--bg);" data-go="start">
+          ▶ ${t('startBtn')}
+        </button>
+        <div class="flex flex-wrap items-center gap-2 text-xs" style="color: var(--mut);">
+          <span class="key-cap">1–5 / A–E</span>
+          <span class="key-cap">Q</span>
+          <span class="key-cap">Enter</span>
+          <span class="key-cap">Esc</span>
+        </div>
+      </div>
     </div>`;
 }
 
@@ -1971,45 +2242,88 @@ function start() {
 
 function hud() {
   const e = (performance.now() - S.t0) / 1000;
-  if (!S.drillIds && C.mode === 'time' && e >= C.n) return finish();
+  if (!S.drillIds && !S.daily && C.mode === 'time' && e >= C.n) return finish();
   const h = $('#hud');
+  const pf = $('#progFill');
   if (!h) return;
-  const target = S.drillIds ? S.drillIds.length : C.n;
+  const target = S.daily ? 10 : S.drillIds ? S.drillIds.length : C.mode === 'dim30' ? 30 : C.n;
+  const goodCount = S.log.filter((x) => x.ok).length;
+
+  if (pf) {
+    if (!S.drillIds && !S.daily && C.mode === 'time') {
+      const pct = Math.max(0, Math.min(100, ((C.n - e) / C.n) * 100));
+      pf.style.width = pct.toFixed(1) + '%';
+    } else if (S.daily || S.drillIds || C.mode === 'sprint' || C.mode === 'dim30') {
+      const pct = Math.max(0, Math.min(100, (S.log.length / Math.max(1, target)) * 100));
+      pf.style.width = pct.toFixed(1) + '%';
+    } else if (C.mode === 'survival') {
+      const pct = Math.max(0, Math.min(100, (S.lives / Math.max(1, C.n)) * 100));
+      pf.style.width = pct.toFixed(1) + '%';
+    } else {
+      pf.style.width = '100%';
+    }
+  }
+
+  const hearts = '♥'.repeat(Math.max(0, S.lives)) + '♡'.repeat(Math.max(0, C.n - S.lives));
   h.innerHTML =
-    `<span>${!S.drillIds && C.mode === 'time' ? Math.ceil(C.n - e) : e.toFixed(1)}s</span>` +
-    `<span>🔥 ${S.streak}</span>` +
-    (S.drillIds || C.mode === 'sprint'
-      ? `<span>${S.log.length}/${target}</span>`
+    `<span>${!S.drillIds && !S.daily && C.mode === 'time' ? Math.ceil(C.n - e) : e.toFixed(1)}s</span>` +
+    `<span class="text-base">🔥 ${S.streak}</span>` +
+    (S.daily || S.drillIds || C.mode === 'sprint' || C.mode === 'dim30'
+      ? `<span class="text-base" style="color: var(--fg);">${S.log.length + 1}/${target}</span>`
       : C.mode === 'survival'
-      ? `<span>${t('lives')} ${S.lives}</span>`
-      : '');
+      ? `<span class="text-base" style="color: var(--err);">${hearts}</span>`
+      : `<span class="text-base" style="color: var(--ok);">✓ ${goodCount}</span>`);
 }
 
 function next() {
+  const savedScratch = $('#scratchBox')?.value ?? '';
+  S.scratchText = savedScratch;
   S.q = gen(S.q?.id, S.drillIds);
   S.lock = false;
+  S.awaitingNext = false;
   S.qt = performance.now();
   const q = S.q;
+  const inMode = activeInputMode();
+
+  const dim30Tag =
+    C.mode === 'dim30' && !S.daily && !S.drillIds
+      ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded" style="background: color-mix(in srgb, var(--acc) 15%, var(--bg)); color: var(--acc);">${
+          S.log.length >= 22 ? t('dim30OpenBadge') : t('dim30ChoiceBadge')
+        }</span>`
+      : '';
+
   $('#app').innerHTML = `
-    <div class="card p-5" id="card">
-      <div class="flex items-center justify-between gap-2 mb-2">
-        <div class="flex gap-5 text-xl font-bold" style="color: var(--acc);" id="hud"></div>
-        <span class="text-xs px-2 py-0.5 rounded" style="background: var(--bg); color: var(--mut);">${t(q.cat)}</span>
+    <div class="card p-5 sm:p-6" id="card">
+      <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pt-1">
+        <div class="flex items-center gap-4 text-xl font-bold" style="color: var(--acc);" id="hud"></div>
+        <div class="flex items-center gap-1.5">
+          ${dim30Tag}
+          <button type="button" id="scratchBtn" class="nav-btn ${S.scratchOpen ? 'on' : ''}" style="border: 1px solid var(--line);" data-go="scratch">📝 ${t('scratchLabel')}</button>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-md" style="background: var(--bg); color: var(--mut); border: 1px solid var(--line);">${t(q.cat)}</span>
+        </div>
       </div>
-      ${body(q)}
+
+      <div id="scratchWrap" class="${S.scratchOpen ? '' : 'hidden'} mb-3">
+        <textarea id="scratchBox" class="scratch-box" placeholder="${t('scratchPh')}">${esc(S.scratchText)}</textarea>
+      </div>
+
+      ${renderQuestionBody(q)}
+
       ${
-        C.input === 'choice'
-          ? `<div class="grid gap-2 mt-4">${q.opts
+        inMode === 'choice'
+          ? `<div class="grid sm:grid-cols-2 gap-2.5 mt-4">${q.opts
               .map(
                 (o, i) =>
-                  `<button type="button" class="opt-btn" data-opt="${i}"><b>${i + 1} ${'ABCDE'[i]}</b>${esc(o)}</button>`
+                  `<button type="button" class="opt-btn ${i === 4 ? 'sm:col-span-2' : ''}" data-opt="${i}"><span class="key-cap">${i + 1} · ${'ABCDE'[i]}</span><span>${esc(o)}</span></button>`
               )
               .join('')}</div>`
           : `<input id="in" class="ans-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${t('ph')}">`
       }
+      <div id="practiceReveal"></div>
     </div>`;
   hud();
-  $('#in')?.focus();
+  if (inMode === 'type') $('#in')?.focus();
 }
 
 const norm = (s, a) => {
@@ -2020,23 +2334,23 @@ const norm = (s, a) => {
 
 function answer(v) {
   if (!S.on || S.lock || !v.trim()) return;
-  if (!S.drillIds && C.mode === 'time' && performance.now() - S.t0 >= C.n * 1000) return finish();
+  if (!S.drillIds && !S.daily && C.mode === 'time' && performance.now() - S.t0 >= C.n * 1000) return finish();
   S.lock = true;
   const q = S.q;
-  const ok = C.input === 'choice' ? v === q.ans : norm(v, q.ans) === norm(q.ans, q.ans);
+  const inMode = activeInputMode();
+  const ok = inMode === 'choice' ? v === q.ans : norm(v, q.ans) === norm(q.ans, q.ans);
   const elapsed = (performance.now() - S.qt) / 1000;
 
   S.log.push({ q, v, ok, s: elapsed });
   S.streak = ok ? S.streak + 1 : 0;
   S.bs = Math.max(S.bs, S.streak);
-  if (!S.drillIds && !ok && C.mode === 'survival') S.lives--;
+  if (!S.drillIds && !S.daily && !ok && C.mode === 'survival') S.lives--;
 
-  /* Record topic-level accuracy and speed */
   const tp = (stats.topics[q.cat] ??= { n: 0, ok: 0, sec: 0 });
   tp.n++;
   if (ok) tp.ok++;
   tp.sec += elapsed;
-  save('dimS_v1', stats);
+  save('dimS_v3', stats);
 
   beep(ok);
 
@@ -2047,20 +2361,62 @@ function answer(v) {
     else if (o === v) b.classList.add('bad');
   });
   const inp = $('#in');
-  if (inp && !ok) {
-    inp.value = `${v} ✗ → ${q.ans}`;
+  if (inp) {
+    if (!ok) inp.value = `${v} ✗ → ${q.ans}`;
     inp.readOnly = true;
   }
-  hud();
 
-  const over = S.drillIds
-    ? S.log.length >= S.drillIds.length
-    : (C.mode === 'sprint' && S.log.length >= C.n) || (C.mode === 'survival' && S.lives <= 0);
+  /* Practice Mode: pause and immediately display the step-by-step trace table */
+  if (C.mode === 'practice' && !S.daily && !S.drillIds) {
+    S.awaitingNext = true;
+    const rev = $('#practiceReveal');
+    if (rev) {
+      rev.innerHTML = `
+        <div class="mt-4 p-4 rounded-xl" style="background: var(--bg); border: 1px solid var(--line);">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold" style="color: ${ok ? 'var(--ok)' : 'var(--err)'};">
+              ${ok ? '✓ ' + t('right') + ': ' + esc(q.ans) : '✗ ' + t('you') + ': ' + esc(v) + ' → ' + t('right') + ': ' + esc(q.ans)}
+            </span>
+            <button type="button" class="px-3.5 py-1.5 rounded-lg font-bold text-xs cursor-pointer" style="background: var(--acc); color: var(--bg);" data-go="next">
+              ${t('nextBtn')}
+            </button>
+          </div>
+          <div class="text-xs mb-1" style="color: var(--mut);">${t('traceTitle')}</div>
+          ${renderTraceTable(q)}
+        </div>`;
+    }
+    return;
+  }
+
+  const target = S.daily ? 10 : S.drillIds ? S.drillIds.length : C.mode === 'dim30' ? 30 : C.n;
+  const over =
+    S.daily || S.drillIds || C.mode === 'sprint' || C.mode === 'dim30'
+      ? S.log.length >= target
+      : C.mode === 'survival' && S.lives <= 0;
+
   if (over) {
     clearInterval(tick);
     S.end = performance.now();
   }
-  wait = setTimeout(over ? finish : next, ok ? 280 : 1100);
+  wait = setTimeout(over ? finish : next, ok ? 260 : 1050);
+}
+
+/* Simulated DİM Blok Subject Score (out of 700 scale) */
+function computeDimScore(log) {
+  if (!log.length) return 0;
+  if (C.mode === 'dim30' && log.length === 30) {
+    let closedPts = 0;
+    let openPts = 0;
+    log.forEach((x, idx) => {
+      if (!x.ok) return;
+      if (idx < 22) closedPts += 1;
+      else openPts += 2;
+    });
+    const rawMax = 22 * 1 + 8 * 2;
+    return Math.round(((closedPts + openPts) / rawMax) * 700);
+  }
+  const good = log.filter((x) => x.ok).length;
+  return Math.round((good / log.length) * 700);
 }
 
 function finish() {
@@ -2069,32 +2425,51 @@ function finish() {
   S.on = false;
   clearInterval(tick);
   clearTimeout(wait);
+  setSeed(null);
 
-  const el = !S.drillIds && C.mode === 'time' ? C.n : ((S.end || performance.now()) - S.t0) / 1000;
+  const el = !S.drillIds && !S.daily && C.mode === 'time' ? C.n : ((S.end || performance.now()) - S.t0) / 1000;
   const n = S.log.length;
   const good = S.log.filter((x) => x.ok).length;
   const avg = n ? S.log.reduce((a, x) => a + x.s, 0) / n : 0;
   const acc = n ? (good / n) * 100 : 0;
   const qpm = ((n / Math.max(el, 1)) * 60).toFixed(1);
-  S.shareText = `dimtype · ${t(C.topic)} · ${qpm} QPM · ${acc.toFixed(0)}% (${good}/${n}) · 🔥 ${S.bs}`;
+  const dim700 = computeDimScore(S.log);
 
-  if (!S.drillIds) {
+  S.shareText = `dimtype v3 · ${S.daily ? t('dailyBtn') : t(C.topic)} · ${qpm} QPM · ${acc.toFixed(0)}% (${good}/${n}) · DİM: ${dim700}/700 · 🔥 ${S.bs}`;
+
+  if (S.daily) {
+    stats.daily[todayKey()] = { good, n, avg: +avg.toFixed(1), dim700 };
+    save('dimS_v3', stats);
+  }
+
+  let isNewBest = false;
+  if (!S.drillIds && !S.daily) {
     const k = key();
     const old = stats.best[k];
-    if (C.mode === 'time' && good > (old ?? 0)) stats.best[k] = good;
-    if (C.mode === 'survival' && S.bs > (old ?? 0)) stats.best[k] = S.bs;
-    if (C.mode === 'sprint' && n === C.n && acc >= 80 && (old == null || avg < old)) stats.best[k] = avg;
+    if (C.mode === 'time' && good > (old ?? 0)) {
+      stats.best[k] = good;
+      isNewBest = true;
+    }
+    if (C.mode === 'survival' && S.bs > (old ?? 0)) {
+      stats.best[k] = S.bs;
+      isNewBest = true;
+    }
+    if ((C.mode === 'sprint' || C.mode === 'dim30') && n === (C.mode === 'dim30' ? 30 : C.n) && acc >= 80 && (old == null || avg < old)) {
+      stats.best[k] = avg;
+      isNewBest = true;
+    }
     stats.streak = Math.max(stats.streak, S.bs);
     if (n) stats.hist = [...stats.hist, { k, acc, avg, d: Date.now() }].slice(-100);
-    save('dimS_v1', stats);
+    save('dimS_v3', stats);
   }
 
   const max = Math.max(1, ...S.log.map((x) => x.s));
   const w = 800 / Math.max(n, 10);
+  const avgY = 150 - (avg / max) * 130;
   const bars = S.log
     .map(
       (x, i) =>
-        `<rect x="${40 + i * w}" y="${150 - (x.s / max) * 130}" width="${w * 0.7}" height="${(x.s / max) * 130}" fill="var(--${
+        `<rect x="${40 + i * w}" y="${150 - (x.s / max) * 130}" width="${Math.max(4, w * 0.7)}" rx="3" height="${Math.max(3, (x.s / max) * 130)}" fill="var(--${
           !x.ok ? 'err' : x.s > avg * 1.5 ? 'acc' : 'mut'
         })"><title>#${i + 1}: ${x.s.toFixed(1)}s</title></rect>`
     )
@@ -2108,11 +2483,7 @@ function finish() {
             1
           )}s · <span style="color:var(--err)">${t('you')}: ${esc(x.v)}</span> · <span style="color:var(--ok)">${t('right')}: ${esc(
             x.q.ans
-          )}</span></summary><div class="mt-3">${body(x.q)}<div class="overflow-x-auto"><table class="trace-tbl text-xs"><tr>${x.q.h
-            .map((h) => `<th>${esc(h)}</th>`)
-            .join('')}</tr>${x.q.r
-            .map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`)
-            .join('')}</table></div></div></details>`
+          )}</span></summary><div class="mt-3">${renderQuestionBody(x.q)}${renderTraceTable(x.q)}</div></details>`
     )
     .join('');
 
@@ -2120,63 +2491,107 @@ function finish() {
 
   $('#app').innerHTML = `
     <div class="card p-6">
-      <div class="flex flex-wrap gap-8 mb-4">
-        <div><span class="text-xs block" style="color: var(--mut);">QPM</span><b class="text-4xl" style="color: var(--acc);">${qpm}</b></div>
-        <div><span class="text-xs block" style="color: var(--mut);">${t('acc')}</span><b class="text-4xl" style="color: var(--acc);">${acc.toFixed(0)}%</b></div>
-        <div><span class="text-xs block" style="color: var(--mut);">${t('avg')}</span><b class="text-4xl" style="color: var(--acc);">${avg.toFixed(1)}s</b></div>
-        <div><span class="text-xs block" style="color: var(--mut);">${t('bs')}</span><b class="text-4xl" style="color: var(--acc);">${S.bs}</b></div>
+      <div class="rolling-bar"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pt-1">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold uppercase px-2.5 py-1 rounded-md" style="background: var(--bg); color: var(--mut); border: 1px solid var(--line);">
+            ${S.daily ? t('dailyBtn') : t(C.topic)} · ${good}/${n}
+          </span>
+          ${isNewBest ? `<span class="text-xs font-bold px-2.5 py-1 rounded-md" style="background: color-mix(in srgb, var(--acc) 18%, var(--bg)); color: var(--acc);">${t('newBest')}</span>` : ''}
+        </div>
+        <span class="text-xs" style="color: var(--mut);">${t('best')}: <strong style="color: var(--fg);">${bestText()}</strong></span>
       </div>
-      <p class="text-sm mb-3" style="color: var(--mut);">${good}/${n} · ${t('best')}: <strong style="color: var(--fg);">${bestText()}</strong></p>
-      <svg viewBox="0 0 850 170" class="w-full h-auto" role="img" aria-label="${t('chart')}">
-        <text x="0" y="24" fill="var(--mut)" font-size="12">${max.toFixed(0)}s</text>
-        <path d="M38 150H845" stroke="var(--mut)" stroke-width="1.5"/>
-        ${bars}
-      </svg>
-      <p class="text-xs mt-2 mb-4" style="color: var(--mut);">${t('chart')}</p>
+
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-5">
+        <div class="stat-tile">
+          <span class="text-[11px] block mb-1" style="color: var(--mut);">QPM</span>
+          <b class="text-2xl sm:text-3xl" style="color: var(--acc);">${qpm}</b>
+        </div>
+        <div class="stat-tile">
+          <span class="text-[11px] block mb-1" style="color: var(--mut);">${t('acc')}</span>
+          <b class="text-2xl sm:text-3xl" style="color: var(--acc);">${acc.toFixed(0)}%</b>
+        </div>
+        <div class="stat-tile">
+          <span class="text-[11px] block mb-1" style="color: var(--mut);">${t('avg')}</span>
+          <b class="text-2xl sm:text-3xl" style="color: var(--acc);">${avg.toFixed(1)}s</b>
+        </div>
+        <div class="stat-tile">
+          <span class="text-[11px] block mb-1" style="color: var(--mut);">${t('bs')}</span>
+          <b class="text-2xl sm:text-3xl" style="color: var(--acc);">${S.bs}</b>
+        </div>
+        <div class="stat-tile col-span-2 sm:col-span-1">
+          <span class="text-[11px] block mb-1" style="color: var(--mut);">${t('dimScore')}</span>
+          <b class="text-2xl sm:text-3xl" style="color: var(--ok);">${dim700}</b>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-xl mb-4" style="background: var(--bg); border: 1px solid var(--line);">
+        <svg viewBox="0 0 850 170" class="w-full h-auto" role="img" aria-label="${t('chart')}">
+          <text x="2" y="24" fill="var(--mut)" font-size="12">${max.toFixed(0)}s</text>
+          <path d="M38 150H845" stroke="var(--mut)" stroke-width="1.5"/>
+          ${n ? `<line x1="38" y1="${avgY.toFixed(1)}" x2="845" y2="${avgY.toFixed(1)}" stroke="var(--acc)" stroke-width="1.2" stroke-dasharray="5 5" opacity="0.65"/>` : ''}
+          ${bars}
+        </svg>
+        <p class="text-[11px] m-0 mt-1.5" style="color: var(--mut);">${t('chart')}</p>
+      </div>
+
       <div class="flex flex-wrap gap-3">
-        <button type="button" class="px-4 py-2 rounded-lg font-bold cursor-pointer" style="background: var(--acc); color: var(--bg);" data-go="reset">
+        <button type="button" class="px-4 py-2.5 rounded-xl font-bold text-sm cursor-pointer" style="background: var(--acc); color: var(--bg);" data-go="reset">
           ↻ ${t('again')} (Enter)
         </button>
-        <button type="button" class="px-4 py-2 rounded-lg font-bold cursor-pointer" style="background: var(--bg); color: var(--fg); border: 1px solid var(--mut);" data-go="share">
+        <button type="button" class="px-4 py-2.5 rounded-xl font-bold text-sm cursor-pointer" style="background: var(--bg); color: var(--fg); border: 1px solid var(--line);" data-go="share">
           📋 ${t('shareBtn')}
         </button>
         ${
           missedIds.length
-            ? `<button type="button" class="px-4 py-2 rounded-lg font-bold cursor-pointer" style="background: var(--bg); color: var(--acc); border: 1px solid var(--acc);" data-go="drill" data-ids="${missedIds.join(
+            ? `<button type="button" class="px-4 py-2.5 rounded-xl font-bold text-sm cursor-pointer" style="background: var(--bg); color: var(--acc); border: 1.5px solid var(--acc);" data-go="drill" data-ids="${missedIds.join(
                 ','
               )}">🎯 ${t('drillBtn')} (${missedIds.length})</button>`
             : ''
         }
       </div>
     </div>
-    <h2 class="text-lg font-bold mt-6 mb-2">${t('review')}</h2>
-    ${miss || `<p class="text-sm" style="color: var(--mut);">${t('none')}</p>`}`;
+    <h2 class="text-base font-bold mt-6 mb-2">${t('review')}</h2>
+    ${miss || `<div class="panel p-4 text-sm" style="color: var(--ok);">✓ ${t('none')}</div>`}`;
 }
 
-function copyShare(btn) {
+async function copyShare(btn) {
   if (!S?.shareText) return;
+  let ok = false;
   try {
-    const ta = document.createElement('textarea');
-    ta.value = S.shareText;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    document.body.removeChild(ta);
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(S.shareText);
+      ok = true;
+    }
+  } catch {
+    ok = false;
+  }
+  if (!ok) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = S.shareText;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch {
+      ok = false;
+    }
+  }
+  if (ok) {
     btn.textContent = '✓ ' + t('copied');
     setTimeout(() => {
       if (btn.isConnected) btn.textContent = '📋 ' + t('shareBtn');
     }, 1600);
-  } catch {
-    /* Clipboard unavailable */
   }
 }
 
 /* ---------- Navigation & Modals ---------- */
 function nav() {
   const g = (k, a) =>
-    '<div class="flex flex-wrap items-center">' +
+    '<div class="flex flex-wrap items-center gap-1">' +
     a
       .map(
         ([v, l]) =>
@@ -2185,23 +2600,58 @@ function nav() {
       .join('') +
     '</div>';
 
-  $('#nav').innerHTML =
-    g('mode', ['time', 'sprint', 'survival'].map((v) => [v, t(v)])) +
-    g(
-      'n',
-      { time: [60, 180, 300], sprint: [10, 25, 50], survival: [1, 3] }[C.mode].map((v) => [
-        v,
-        C.mode === 'survival' ? v + ' ♥' : v
-      ])
-    ) +
-    g('topic', ['all', 'flow', 'loop', 'str', 'py', 'num', 'logic', 'info', 'graph'].map((v) => [v, t(v)])) +
-    g('input', [['choice', t('choice')], ['type', t('type')]]) +
-    g('lang', [['az', 'AZ'], ['en', 'EN']]) +
-    g('theme', [['serika', 'Serika Dark'], ['matrix', 'Matrix'], ['paper', 'Light Paper']]);
+  const sep = '<span class="nav-sep hidden sm:inline-block" aria-hidden="true"></span>';
 
+  const subOpts =
+    C.mode === 'time'
+      ? [60, 180, 300].map((v) => [v, v])
+      : C.mode === 'sprint'
+      ? [10, 25, 50].map((v) => [v, v])
+      : C.mode === 'survival'
+      ? [1, 3].map((v) => [v, v + ' ♥'])
+      : [];
+
+  const topRow =
+    '<div class="flex flex-wrap items-center justify-between gap-2">' +
+    '<div class="flex flex-wrap items-center gap-1.5">' +
+    g('mode', ['time', 'sprint', 'dim30', 'practice', 'survival'].map((v) => [v, t(v)])) +
+    (subOpts.length ? sep + g('n', subOpts) : '') +
+    (C.mode !== 'dim30' ? sep + g('input', [['choice', t('choice')], ['type', t('type')]]) : '') +
+    '</div>' +
+    '<div class="flex flex-wrap items-center gap-1.5">' +
+    g('lang', [['az', 'AZ'], ['en', 'EN']]) +
+    sep +
+    g('theme', [
+      ['serika', 'Serika'],
+      ['nord', 'Nord'],
+      ['matrix', 'Matrix'],
+      ['obsidian', 'Obsidian'],
+      ['paper', 'Paper']
+    ]) +
+    '</div>' +
+    '</div>';
+
+  const topicRow =
+    '<div class="flex flex-wrap items-center gap-1.5 pt-2" style="border-top: 1px solid var(--line);">' +
+    ['all', 'flow', 'loop', 'str', 'py', 'num', 'logic', 'info', 'db', 'graph']
+      .map(
+        (v) =>
+          `<button type="button" data-k="topic" data-v="${v}" class="topic-pill ${C.topic === v ? 'on' : ''}">${t(v)}</button>`
+      )
+      .join('') +
+    '</div>';
+
+  $('#nav').innerHTML = topRow + topicRow;
+
+  const doneToday = stats.daily[todayKey()];
+  $('#dailyBtn').textContent = doneToday ? `📅 ${t('dailyBtn')} (${doneToday.good}/10)` : `📅 ${t('dailyBtn')}`;
   $('#soundBtn').textContent = C.sound ? '🔊' : '🔇';
   $('#statsBtn').textContent = '📊 ' + t('statsBtn');
-  $('#statusBadge').textContent = S?.drillIds ? t('drillBadge') : 'DİM · İNFORMATİKA';
+  $('#statusBadge').textContent = S?.daily
+    ? t('dailyBadge')
+    : S?.drillIds
+    ? t('drillBadge')
+    : 'DİM · BLOK İNFORMATİKA';
   document.body.dataset.t = C.theme;
   document.documentElement.lang = C.lang;
 }
@@ -2211,13 +2661,26 @@ function closeModal() {
 }
 
 function openStats() {
-  const cats = ['flow', 'loop', 'str', 'py', 'num', 'logic', 'info', 'graph'];
+  const cats = ['flow', 'loop', 'str', 'py', 'num', 'logic', 'info', 'db', 'graph'];
   const rows = cats
     .map((c) => {
       const d = stats.topics[c] || { n: 0, ok: 0, sec: 0 };
-      const acc = d.n ? Math.round((d.ok / d.n) * 100) + '%' : '—';
+      const pct = d.n ? Math.round((d.ok / d.n) * 100) : 0;
+      const acc = d.n ? pct + '%' : '—';
       const avg = d.n ? (d.sec / d.n).toFixed(1) + 's' : '—';
-      return `<tr><td>${t(c)}</td><td>${d.ok}/${d.n}</td><td style="color: var(--acc); font-weight: 700;">${acc}</td><td>${avg}</td></tr>`;
+      return `<tr>
+        <td class="font-semibold">${t(c)}</td>
+        <td>${d.ok}/${d.n}</td>
+        <td>
+          <div class="flex items-center gap-2">
+            <span style="color: var(--acc); font-weight: 700; min-width: 38px;">${acc}</span>
+            <div class="w-20 h-1.5 rounded-full overflow-hidden" style="background: var(--bg);">
+              <div class="h-full rounded-full" style="width: ${pct}%; background: var(--acc);"></div>
+            </div>
+          </div>
+        </td>
+        <td>${avg}</td>
+      </tr>`;
     })
     .join('');
 
@@ -2234,9 +2697,9 @@ function openStats() {
             ${rows}
           </table>
         </div>
-        <div class="flex justify-between gap-2 mt-4">
+        <div class="flex justify-between gap-2 mt-5">
           <button type="button" class="nav-btn text-xs" style="color: var(--err);" data-reset-stats="1">${t('resetStats')}</button>
-          <button type="button" class="px-3 py-1.5 rounded font-bold text-xs cursor-pointer" style="background: var(--acc); color: var(--bg);" data-close="1">${t('close')}</button>
+          <button type="button" class="px-4 py-1.5 rounded-lg font-bold text-xs cursor-pointer" style="background: var(--acc); color: var(--bg);" data-close="1">${t('close')}</button>
         </div>
       </div>
     </div>`;
@@ -2246,7 +2709,7 @@ function openHelp() {
   const items = t('cheatBody')
     .map(
       ([title, desc]) =>
-        `<div class="p-3 rounded-lg mb-2" style="background: var(--bg);"><div class="text-xs font-bold mb-1" style="color: var(--acc);">${esc(
+        `<div class="p-3.5 rounded-xl mb-2.5" style="background: var(--bg); border: 1px solid var(--line);"><div class="text-xs font-bold mb-1" style="color: var(--acc);">${esc(
           title
         )}</div><div class="text-xs leading-relaxed">${esc(desc)}</div></div>`
     )
@@ -2261,7 +2724,7 @@ function openHelp() {
         </div>
         ${items}
         <div class="flex justify-end mt-3">
-          <button type="button" class="px-3 py-1.5 rounded font-bold text-xs cursor-pointer" style="background: var(--acc); color: var(--bg);" data-close="1">${t('close')}</button>
+          <button type="button" class="px-4 py-1.5 rounded-lg font-bold text-xs cursor-pointer" style="background: var(--acc); color: var(--bg);" data-close="1">${t('close')}</button>
         </div>
       </div>
     </div>`;
@@ -2271,16 +2734,18 @@ function openHelp() {
 document.addEventListener('click', (e) => {
   if (e.target.dataset.close) return closeModal();
   if (e.target.dataset.resetStats) {
-    stats = { best: {}, hist: [], streak: 0, topics: {} };
-    save('dimS_v1', stats);
+    stats = { best: {}, hist: [], streak: 0, topics: {}, daily: {} };
+    save('dimS_v3', stats);
     closeModal();
     return reset();
   }
   const b = e.target.closest('button');
   if (!b) return;
+  if (b.id === 'brandBtn') return reset();
+  if (b.id === 'dailyBtn') return reset(null, true);
   if (b.id === 'soundBtn') {
     C.sound = !C.sound;
-    save('dimC_v1', C);
+    save('dimC_v3', C);
     return nav();
   }
   if (b.id === 'statsBtn') return openStats();
@@ -2290,12 +2755,16 @@ document.addEventListener('click', (e) => {
   b.blur();
   if (d.k) {
     C[d.k] = d.k === 'n' ? +d.v : d.v;
-    if (d.k === 'mode') C.n = { time: 60, sprint: 10, survival: 3 }[d.v];
-    save('dimC_v1', C);
+    if (d.k === 'mode') C.n = { time: 60, sprint: 10, dim30: 30, practice: 10, survival: 3 }[d.v];
+    save('dimC_v3', C);
     if (d.k === 'theme') nav();
     else reset();
   } else if (d.go === 'start') {
     start();
+  } else if (d.go === 'next') {
+    next();
+  } else if (d.go === 'scratch') {
+    toggleScratchpad();
   } else if (d.go === 'reset') {
     reset();
   } else if (d.go === 'share') {
@@ -2332,14 +2801,20 @@ document.addEventListener('keydown', (e) => {
     return reset();
   }
   if (e.repeat) return;
+
+  /* Scratchpad textarea allows free typing including Enter and Q */
+  if (e.target.id === 'scratchBox') return;
+
   if (e.target.id === 'in') {
     if (e.key === 'Enter') {
       e.preventDefault();
-      answer(e.target.value);
+      if (S.awaitingNext) next();
+      else answer(e.target.value);
     }
     return;
   }
   if (e.target.closest('button,summary')) return;
+
   if (S.done) {
     if (e.key === 'Enter') {
       e.preventDefault();
@@ -2354,7 +2829,19 @@ document.addEventListener('keydown', (e) => {
     }
     return;
   }
-  if (C.input === 'choice') {
+  if (S.awaitingNext) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      next();
+    }
+    return;
+  }
+  if (e.key.toLowerCase() === 'q') {
+    e.preventDefault();
+    toggleScratchpad();
+    return;
+  }
+  if (activeInputMode() === 'choice') {
     const k = e.key.toLowerCase();
     let i = '12345'.indexOf(k);
     if (i < 0) i = 'abcde'.indexOf(k);
